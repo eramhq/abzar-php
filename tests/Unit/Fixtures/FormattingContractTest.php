@@ -6,6 +6,7 @@ namespace Eram\Abzar\Tests\Unit\Fixtures;
 
 use Eram\Abzar\Digits\DigitConverter;
 use Eram\Abzar\Format\NumberFormatter;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * addCommas.spec.ts, removeCommas.spec.ts and digits.spec.ts.
@@ -23,9 +24,7 @@ use Eram\Abzar\Format\NumberFormatter;
  */
 final class FormattingContractTest extends PersianToolsFixtureTestCase
 {
-    /**
-     * @dataProvider addCommasVectors
-     */
+    #[DataProvider('addCommasVectors')]
     public function test_add_commas_parity(int|float|string $input, string $upstream): void
     {
         self::assertSame($upstream, NumberFormatter::withSeparators($input));
@@ -46,9 +45,7 @@ final class FormattingContractTest extends PersianToolsFixtureTestCase
         yield 'addCommas.spec.ts:22' => [0, '0'];
     }
 
-    /**
-     * @dataProvider digitVectors
-     */
+    #[DataProvider('digitVectors')]
     public function test_digits_parity(string $upstreamFn, string $input, string $upstream): void
     {
         self::assertSame($upstream, self::abzar($upstreamFn, $input));
@@ -85,9 +82,7 @@ final class FormattingContractTest extends PersianToolsFixtureTestCase
         yield 'digits.spec.ts:105' => ['digitsEnToFa', 'Text ٠١٢٣٤٥٦٧٨٩', 'Text ۰۱۲۳۴۵۶۷۸۹'];
     }
 
-    /**
-     * @dataProvider divergences
-     */
+    #[DataProvider('divergences')]
     public function test_divergence(string $api, string $input, mixed $upstream, mixed $abzar, string $reason): void
     {
         self::assertDivergence($upstream, $abzar, self::outcome(static fn () => self::abzar($api, $input)), $reason);

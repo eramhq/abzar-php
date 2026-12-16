@@ -11,24 +11,31 @@ permissions:
 
 jobs:
   gate:
-    name: PHP ${{ matrix.php }}
+    name: PHP ${{ matrix.php }}${{ matrix.intl == false && ' (no intl)' || '' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
       matrix:
         php: ['8.1', '8.2', '8.3', '8.4', '8.5']
+        intl: [true]
+        include:
+          - php: '8.1'
+            intl: false
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring, dom, xml, intl
+          extensions: ${{ matrix.intl && 'mbstring, dom, xml, intl' || 'mbstring, dom, xml, :intl' }}
           coverage: none
           tools: composer:v2
+      - run: composer validate --strict
       - run: composer install --no-interaction --no-progress --prefer-dist
       - run: composer docs:check && composer docs:examples
       - run: vendor/bin/phpunit --testsuite=unit
-      - run: vendor/bin/phpstan analyse --no-progress
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+      - if: matrix.php == '8.1' && matrix.intl == true
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
 
   release:
     needs: gate
@@ -41,7 +48,7 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME}"
           awk -v tag="$tag" '
-            $0 ~ "^## \\[" tag "\\]" {flag=1; next}
+            index($0, "## [" tag "]") == 1 {flag=1; next}
             flag && /^## \[/ {exit}
             flag {print}
           ' CHANGELOG.md > release-notes.md

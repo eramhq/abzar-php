@@ -6,6 +6,7 @@ namespace Eram\Abzar\Tests\Unit\Format;
 
 use Eram\Abzar\Format\NumberToWords;
 use Eram\Abzar\Format\WordsToNumber;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class WordsToNumberTest extends TestCase
@@ -28,9 +29,7 @@ final class WordsToNumberTest extends TestCase
         yield 'big'        => ['سه میلیون و چهارصد و پنجاه و شش هزار و هفت', 3_456_007];
     }
 
-    /**
-     * @dataProvider cases
-     */
+    #[DataProvider('cases')]
     public function test_parse(string $input, int $expected): void
     {
         self::assertSame($expected, WordsToNumber::parse($input));
@@ -123,9 +122,7 @@ final class WordsToNumberTest extends TestCase
         yield 'nonsense fraction'    => ['سه ممیز دو سه'];
     }
 
-    /**
-     * @dataProvider nonsense
-     */
+    #[DataProvider('nonsense')]
     public function test_nonsense_sequences_return_null(string $input): void
     {
         self::assertNull(WordsToNumber::parse($input));
@@ -146,9 +143,7 @@ final class WordsToNumberTest extends TestCase
         yield 'one split hundred'     => ['یک صد و بیست', 120];
     }
 
-    /**
-     * @dataProvider colloquial
-     */
+    #[DataProvider('colloquial')]
     public function test_colloquial_forms(string $input, int $expected): void
     {
         self::assertSame($expected, WordsToNumber::parse($input));
@@ -219,9 +214,7 @@ final class WordsToNumberTest extends TestCase
         yield 'mixed scales'            => ['دو بیلیون و شیش میلیون', 2_006_000_000];
     }
 
-    /**
-     * @dataProvider alternateSpellings
-     */
+    #[DataProvider('alternateSpellings')]
     public function test_alternate_spellings(string $input, int $expected): void
     {
         self::assertSame($expected, WordsToNumber::parse($input));

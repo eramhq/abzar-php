@@ -6,6 +6,7 @@ namespace Eram\Abzar\Tests\Unit\Validation;
 
 use Eram\Abzar\Validation\ErrorCode;
 use Eram\Abzar\Validation\PostalCode;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PostalCodeTest extends TestCase
@@ -109,9 +110,7 @@ final class PostalCodeTest extends TestCase
         yield 'trailing letter' => ['1357986421x'];
     }
 
-    /**
-     * @dataProvider digitsWithStrayLetter
-     */
+    #[DataProvider('digitsWithStrayLetter')]
     public function test_stray_letter_is_wrong_length(string $input): void
     {
         self::assertSame([ErrorCode::POSTAL_CODE_WRONG_LENGTH], PostalCode::validate($input)->errorCodes());

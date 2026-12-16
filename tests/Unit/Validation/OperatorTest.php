@@ -25,4 +25,10 @@ final class OperatorTest extends TestCase
     {
         self::assertCount(6, Operator::cases());
     }
+
+    public function test_from_persian_accepts_arabic_yeh(): void
+    {
+        self::assertSame(Operator::IRANCELL, Operator::fromPersian('ايرانسل'));
+        self::assertSame(Operator::RIGHTEL, Operator::fromPersian('رايتل'));
+    }
 }

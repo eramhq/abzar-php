@@ -21,6 +21,11 @@ final class NumberToWords
 
     public static function convert(int|float $number): string
     {
+        if (is_float($number) && !is_finite($number)) {
+            $label = is_nan($number) ? 'NAN' : ($number > 0 ? 'INF' : '-INF');
+            throw FormatException::forInput(ErrorCode::NUMBER_TO_WORDS_OUT_OF_RANGE, $label);
+        }
+
         if ($number === 0 || $number === 0.0) {
             return 'صفر';
         }
@@ -28,7 +33,9 @@ final class NumberToWords
         $prefix = '';
         if ($number < 0) {
             $prefix = 'منفی ';
-            $number = abs($number);
+            if (is_float($number)) {
+                $number = abs($number);
+            }
         }
 
         if (is_float($number)) {
@@ -70,7 +77,7 @@ final class NumberToWords
             return $prefix . ($result !== '' ? $result : 'صفر');
         }
 
-        return $prefix . self::convertInteger((int) $number);
+        return $prefix . self::convertInteger($number);
     }
 
     private static function convertInteger(int $number): string
@@ -81,8 +88,8 @@ final class NumberToWords
 
         $original = $number;
         $groups = [];
-        while ($number > 0) {
-            $groups[] = $number % 1000;
+        while ($number !== 0) {
+            $groups[] = abs($number % 1000);
             $number = intdiv($number, 1000);
         }
 

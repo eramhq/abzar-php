@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Eram\Abzar\Tests\Unit\Text;
 
 use Eram\Abzar\Text\KeyboardFixer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class KeyboardFixerTest extends TestCase
@@ -30,17 +31,13 @@ final class KeyboardFixerTest extends TestCase
         yield 'tashkeel'    => ['sUgh', 'سَلا'];
     }
 
-    /**
-     * @dataProvider shiftLayer
-     */
+    #[DataProvider('shiftLayer')]
     public function test_en_to_fa_shift_layer(string $typed, string $expected): void
     {
         self::assertSame($expected, KeyboardFixer::enToFa($typed));
     }
 
-    /**
-     * @dataProvider shiftLayer
-     */
+    #[DataProvider('shiftLayer')]
     public function test_fa_to_en_shift_layer_roundtrip(string $typed, string $persian): void
     {
         self::assertSame($typed, KeyboardFixer::faToEn($persian));

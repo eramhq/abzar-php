@@ -311,6 +311,16 @@ class PhoneNumberTest extends TestCase
         PhoneNumber::fake('12');
     }
 
+    public function test_fake_rejects_non_mobile_prefix(): void
+    {
+        try {
+            PhoneNumber::fake('123');
+            $this->fail('Expected ValidationException was not thrown.');
+        } catch (ValidationException $e) {
+            $this->assertSame(ErrorCode::FAKE_INVALID_ARGUMENT, $e->errorCode());
+        }
+    }
+
     public function test_fake_landline(): void
     {
         for ($i = 0; $i < 50; $i++) {

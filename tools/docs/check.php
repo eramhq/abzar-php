@@ -43,7 +43,7 @@ try {
             $fail('each section requires exactly id, title and pages');
             continue;
         }
-        if (!$validId($section['id']) || str_contains($section['id'], '/') || isset($sections[$section['id']])) {
+        if (!is_string($section['id']) || !$validId($section['id']) || str_contains($section['id'], '/') || isset($sections[$section['id']])) {
             $fail('invalid or duplicate section id');
         } else {
             $sections[$section['id']] = true;
@@ -78,7 +78,7 @@ try {
             }
         }
     }
-    if (!$validId($nav['entry']) || !isset($pages[$nav['entry']])) {
+    if (!is_string($nav['entry']) || !$validId($nav['entry']) || !isset($pages[$nav['entry']])) {
         $fail('entry must be a listed page ID');
     }
 } catch (Throwable $e) {
@@ -132,12 +132,13 @@ foreach (['en', 'fa'] as $locale) {
         continue;
     }
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $file) {
-        if ($file->isFile() && $file->getExtension() === 'md') {
+        if ($file instanceof SplFileInfo && $file->isFile() && $file->getExtension() === 'md') {
             $files[$file->getPathname()] = true;
         }
     }
 }
-foreach ([...glob($root . '/*.md'), $root . '/docs/README.md'] as $file) {
+$rootMarkdown = glob($root . '/*.md');
+foreach ([...($rootMarkdown !== false ? $rootMarkdown : []), $root . '/docs/README.md'] as $file) {
     if (is_file($file)) {
         $files[$file] = false;
     }

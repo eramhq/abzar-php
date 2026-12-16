@@ -6,6 +6,7 @@ namespace Eram\Abzar\Tests\Unit\Money;
 
 use Eram\Abzar\Money\Currency;
 use Eram\Abzar\Money\Unit;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class CurrencyTest extends TestCase
@@ -93,9 +94,7 @@ final class CurrencyTest extends TestCase
         yield 'multiple of 11 only'      => [22, 2.2];
     }
 
-    /**
-     * @dataProvider rialToToman
-     */
+    #[DataProvider('rialToToman')]
     public function test_convert_rial_to_toman_keeps_type(int $rials, int|float $expected): void
     {
         self::assertSame($expected, Currency::convert($rials, Unit::RIAL, Unit::TOMAN));

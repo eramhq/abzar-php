@@ -6,6 +6,7 @@ namespace Eram\Abzar\Tests\Unit\Validation;
 
 use Eram\Abzar\Validation\ErrorCode;
 use Eram\Abzar\Validation\LegalId;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class LegalIdTest extends TestCase
@@ -128,9 +129,7 @@ class LegalIdTest extends TestCase
         yield 'sum 10 folds to 0' => ['22330792440'];
     }
 
-    /**
-     * @dataProvider validPerCheckDigit
-     */
+    #[DataProvider('validPerCheckDigit')]
     public function test_valid_for_every_check_digit(string $id): void
     {
         $this->assertTrue(LegalId::validate($id)->isValid());
@@ -149,9 +148,7 @@ class LegalIdTest extends TestCase
         yield 'trailing letter' => ['10380284790x'];
     }
 
-    /**
-     * @dataProvider digitsWithStrayLetter
-     */
+    #[DataProvider('digitsWithStrayLetter')]
     public function test_stray_letter_is_wrong_length(string $input): void
     {
         $this->assertSame([ErrorCode::LEGAL_ID_WRONG_LENGTH], LegalId::validate($input)->errorCodes());

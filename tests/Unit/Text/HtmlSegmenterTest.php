@@ -7,6 +7,7 @@ namespace Eram\Abzar\Tests\Unit\Text;
 use Eram\Abzar\Exception\FormatException;
 use Eram\Abzar\Text\HtmlSegmenter;
 use Eram\Abzar\Validation\ErrorCode;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class HtmlSegmenterTest extends TestCase
@@ -73,9 +74,7 @@ final class HtmlSegmenterTest extends TestCase
         yield 'named digits'  => ['&frac12; 1', '&frac12; X'];
     }
 
-    /**
-     * @dataProvider entities
-     */
+    #[DataProvider('entities')]
     public function test_entities_are_preserved(string $html, string $expected): void
     {
         $out = HtmlSegmenter::transformText($html, fn (string $s): string => str_replace(['1', '2'], 'X', $s));
@@ -95,9 +94,7 @@ final class HtmlSegmenterTest extends TestCase
         yield 'uppercase tag'  => ['<PRE>1</PRE>'];
     }
 
-    /**
-     * @dataProvider rawTextElements
-     */
+    #[DataProvider('rawTextElements')]
     public function test_raw_text_elements_are_preserved(string $block): void
     {
         $out = HtmlSegmenter::transformText($block . ' 1', fn (string $s): string => str_replace('1', 'X', $s));

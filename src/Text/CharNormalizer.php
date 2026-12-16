@@ -78,9 +78,10 @@ final class CharNormalizer
         }
 
         if ($this->stripBidiMarks) {
-            // U+200D ZWJ and U+FEFF BOM travel in alongside the bidi controls
-            // when text is copied from Word / Office, so folded into one pass.
-            $text = (string) preg_replace('/[\x{200D}\x{200E}\x{200F}\x{202A}-\x{202E}\x{FEFF}]/u', '', $text);
+            // Bidi controls, isolates (U+2066–U+2069), Arabic Letter Mark (U+061C),
+            // soft hyphen (U+00AD), ZWJ (U+200D) and BOM (U+FEFF) travel in when
+            // text is copied from RTL apps / Word / Office, so folded into one pass.
+            $text = (string) preg_replace('/[\x{00AD}\x{061C}\x{200D}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}\x{FEFF}]/u', '', $text);
         }
 
         if ($this->normalizeToNfc) {

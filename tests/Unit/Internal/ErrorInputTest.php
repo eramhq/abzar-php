@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Eram\Abzar\Tests\Unit\Internal;
 
 use Eram\Abzar\Internal\ErrorInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ErrorInputTest extends TestCase
@@ -30,9 +31,7 @@ final class ErrorInputTest extends TestCase
         yield 'BOM'                => ["\u{FEFF}"];
     }
 
-    /**
-     * @dataProvider pastedNoise
-     */
+    #[DataProvider('pastedNoise')]
     public function test_digits_strips_pasted_noise(string $noise): void
     {
         self::assertSame('0013542419', ErrorInput::digits($noise . '001' . $noise . '354' . $noise . '2419' . $noise));

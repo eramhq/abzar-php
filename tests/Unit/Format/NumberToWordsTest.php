@@ -156,4 +156,24 @@ class NumberToWordsTest extends TestCase
             $this->assertSame(ErrorCode::NUMBER_TO_WORDS_PRECISION_LOSS, $e->errorCode());
         }
     }
+
+    public function test_non_finite_floats_throw_out_of_range(): void
+    {
+        foreach ([NAN, INF, -INF] as $nonFinite) {
+            try {
+                NumberToWords::convert($nonFinite);
+                $this->fail('Expected FormatException was not thrown.');
+            } catch (FormatException $e) {
+                $this->assertSame(ErrorCode::NUMBER_TO_WORDS_OUT_OF_RANGE, $e->errorCode());
+            }
+        }
+    }
+
+    public function test_php_int_min_converts_without_overflow(): void
+    {
+        $this->assertSame(
+            'منفی نه کوینتیلیون و دویست و بیست و سه کوادریلیون و سیصد و هفتاد و دو تریلیون و سی و شش میلیارد و هشتصد و پنجاه و چهار میلیون و هفتصد و هفتاد و پنج هزار و هشتصد و هشت',
+            NumberToWords::convert(PHP_INT_MIN),
+        );
+    }
 }

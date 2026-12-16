@@ -8,6 +8,7 @@ use Eram\Abzar\Exception\ValidationException;
 use Eram\Abzar\Validation\Details\NationalIdDetails;
 use Eram\Abzar\Validation\ErrorCode;
 use Eram\Abzar\Validation\NationalId;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class NationalIdTest extends TestCase
@@ -254,9 +255,7 @@ class NationalIdTest extends TestCase
         yield 'trailing letter' => ['0013542419x'];
     }
 
-    /**
-     * @dataProvider digitsWithStrayLetter
-     */
+    #[DataProvider('digitsWithStrayLetter')]
     public function test_stray_letter_is_wrong_length(string $input): void
     {
         $this->assertSame([ErrorCode::NATIONAL_ID_WRONG_LENGTH], NationalId::validate($input)->errorCodes());

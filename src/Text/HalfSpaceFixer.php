@@ -20,7 +20,7 @@ final class HalfSpaceFixer
 {
     private const ZWNJ = "\u{200C}";
 
-    private const PREFIX_PATTERN = '/(^|\s)(نمی|می)\s+(\p{Arabic})/u';
+    private const PREFIX_PATTERN = '/(^|[\s(\[{«"\':;،؛])(نمی|می)\s+(\p{Arabic})/u';
 
     /**
      * Longer suffixes come first so the alternation doesn't match a shorter
