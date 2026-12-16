@@ -36,4 +36,19 @@ enum BillType: string
             default => self::OTHER,
         };
     }
+
+    public function persianName(): string
+    {
+        return match ($this) {
+            self::WATER    => 'آب',
+            self::ELECTRIC => 'برق',
+            self::GAS      => 'گاز',
+            self::PHONE    => 'تلفن ثابت',
+            self::MOBILE   => 'تلفن همراه',
+            self::TAX      => 'مالیات',
+            self::SERVICES => 'عوارض شهرداری',
+            self::PASSPORT => 'گذرنامه',
+            self::OTHER    => 'سایر',
+        };
+    }
 }

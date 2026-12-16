@@ -30,6 +30,10 @@ The upstream specs are vendored under [`tests/fixtures/persian-tools/`](../../te
 | `isArabic.spec.ts` | `Script::isArabic()` | `TextContractTest` |
 | `toPersianChars.spec.ts` | `CharNormalizer::normalize()` | `TextContractTest` |
 | `halfSpace.spec.ts` | `HalfSpaceFixer::fix()` | `TextContractTest` |
+| `extractCardNumber.spec.ts` | `CardNumber::extractAll()` | `LookupAndExtractionContractTest` |
+| `getBankNameFromCardNumber.spec.ts` | `CardNumber::from()->bank()`, `DataSources::cardBanks()` | `LookupAndExtractionContractTest` |
+| `getPlaceByIranNationalId.spec.ts` | `NationalId::from()->city()` / `province()` | `LookupAndExtractionContractTest` |
+| `numberplate.spec.ts` | `PlateNumber::validate()`, `PlateNumber::from()` | `LookupAndExtractionContractTest` |
 
 Upstream also has tests that throw `TypeError` when a function gets the wrong argument type. abzar's signatures are typed, so those tests have no counterpart.
 
@@ -39,7 +43,7 @@ Upstream also has tests that throw `TypeError` when a function gets the wrong ar
 - `timeAgo.spec.ts`: its inputs are Jalali date strings. Calendar handling belongs to [`eram/daynum`](https://github.com/eramhq/daynum).
 - `wordsToNumber-fuzzy.spec.ts` and `moneyWordsToNumber.spec.ts`: abzar has no fuzzy parser.
 - `wordsToNumber.spec.ts` output options (`digits`, `addCommas`) and the `autoConvert*` block: pass the result through `DigitConverter` / `NumberFormatter`, or the input through `CharNormalizer` first.
-- Specs not yet lifted: `extractCardNumber`, `getBankNameFromCardNumber`, `getPlaceByIranNationalId`, `numberplate`, `findProvinceFromCoordinate`, `remainingTime`, `removeOrdinalSuffix`, `textAnalyzer`, `URLfix`.
+- Specs outside current scope: `findProvinceFromCoordinate`, `remainingTime`, `removeOrdinalSuffix`, `textAnalyzer`, `URLfix`.
 
 ## Divergences
 

@@ -1,5 +1,22 @@
 # Upgrade guide
 
+## 0.8 → 0.9 (Unreleased)
+
+Pre-1.0 cleanup and additive features ahead of `1.0.0`.
+
+### Breaking changes
+
+- **`PlateType::GOVERNMENT_CIV` and `PlateType::RENTAL` removed** (deprecated since `0.7.0-beta`; no plate letter mapped to either case).
+- **`Bank::GHARZ_MEHR` merged into `Bank::MEHR_IRAN`**. `Bank::fromPersian('بانک قرض الحسنه مهر')`, `Bank::fromPersian('بانک قرض الحسنه مهر ایران')`, and BIN `639370` now all resolve to `Bank::MEHR_IRAN`. Replace any `Bank::GHARZ_MEHR` references with `Bank::MEHR_IRAN`.
+
+### Additions
+
+- `NumberToWords::convert(int|float|string $number)` now accepts numeric strings (Persian/Arabic/ASCII digits, grouping separators, `٫` decimal) without IEEE-754 float precision loss.
+- `Amount::zero()`, `Amount::sum()`, `Amount::min()`, `Amount::max()`, and `Amount::allocate(array $ratios)` (exact proportional splitting without losing a rial; throws `MoneyException` with `AMOUNT.INVALID_RATIO` on bad ratios).
+- `Currency::parse(string $input, Unit $defaultUnit = Unit::TOMAN): Amount` (round-trips `Currency::format()`, throws `FormatException` with `CURRENCY.INVALID_FORMAT` on invalid format).
+- `BillId::from(string $billId, ?string $paymentId = null)` and `BillId::tryFrom(string $billId, ?string $paymentId = null)` now allow single-field construction, alongside `BillId::value()` and `BillId::amount(): ?Amount` (decodes the payment amount from `شناسه پرداخت`).
+- `equals(self $other): bool` on all 8 validator value objects, `LegalId::extractAll()`, and `persianName()` on `BillType`, `PlateType`, and `PhoneNumberType`.
+
 ## 0.8.0-beta → 0.8.1
 
 No PHP implementation or API changes. This release updates documentation, translations and documentation checks; no code migration is needed.

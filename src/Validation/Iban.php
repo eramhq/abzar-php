@@ -131,6 +131,11 @@ final class Iban implements \JsonSerializable, \Stringable
         return $this->detail->value;
     }
 
+    public function equals(self $other): bool
+    {
+        return $this->detail->value === $other->detail->value;
+    }
+
     /**
      * Masked display that keeps {@code IR}, the check digits, the bank code
      * and the last 4 digits, grouped like {@see self::formatted()}

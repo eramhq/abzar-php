@@ -66,4 +66,14 @@ final class BankTest extends TestCase
         self::assertSame(Bank::MELLI, Bank::fromPersian('بانك ملي ايران'));
         self::assertSame(Bank::MARKAZI, Bank::fromPersian('بانك مركزي ايران'));
     }
+
+    public function test_gharz_mehr_aliases_resolve_to_mehr_iran(): void
+    {
+        self::assertSame(Bank::MEHR_IRAN, Bank::fromPersian('بانک قرض الحسنه مهر'));
+        self::assertSame(Bank::MEHR_IRAN, Bank::fromPersian('بانک قرض الحسنه مهر ایران'));
+        self::assertSame(
+            Bank::MEHR_IRAN,
+            \Eram\Abzar\Validation\CardNumber::from(\Eram\Abzar\Validation\CardNumber::fake('639370'))->bankEnum(),
+        );
+    }
 }

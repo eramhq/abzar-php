@@ -6,6 +6,7 @@ namespace Eram\Abzar\Validation;
 
 use Eram\Abzar\Exception\ValidationException;
 use Eram\Abzar\Internal\ErrorInput;
+use Eram\Abzar\Money\Amount;
 use Eram\Abzar\Validation\Details\BillIdDetails;
 
 /**
@@ -32,11 +33,16 @@ final class BillId implements \JsonSerializable, \Stringable
     }
 
     /**
+     * Construct a bill value object from a bill ID alone or a validated
+     * bill + payment ID pair.
+     *
      * @throws ValidationException
      */
-    public static function from(string $billId, string $paymentId): self
+    public static function from(string $billId, ?string $paymentId = null): self
     {
-        $result = self::validatePair($billId, $paymentId);
+        $result = $paymentId === null
+            ? self::validate($billId)
+            : self::validatePair($billId, $paymentId);
         if (!$result->isValid()) {
             throw ValidationException::fromResult($result);
         }
@@ -47,9 +53,11 @@ final class BillId implements \JsonSerializable, \Stringable
         return new self($detail);
     }
 
-    public static function tryFrom(string $billId, string $paymentId): ?self
+    public static function tryFrom(string $billId, ?string $paymentId = null): ?self
     {
-        $result = self::validatePair($billId, $paymentId);
+        $result = $paymentId === null
+            ? self::validate($billId)
+            : self::validatePair($billId, $paymentId);
         if (!$result->isValid()) {
             return null;
         }
@@ -167,6 +175,15 @@ final class BillId implements \JsonSerializable, \Stringable
         return $prefix . $first . self::mod11($detail->billId . $prefix . $first);
     }
 
+    /**
+     * Canonical bill ID string; alias of {@see self::billId()} for symmetry
+     * with the other validator value objects.
+     */
+    public function value(): string
+    {
+        return $this->detail->billId;
+    }
+
     public function billId(): string
     {
         return $this->detail->billId;
@@ -175,6 +192,21 @@ final class BillId implements \JsonSerializable, \Stringable
     public function paymentId(): ?string
     {
         return $this->detail->paymentId;
+    }
+
+    /**
+     * Payment amount decoded from {@code paymentId}, or {@code null} when
+     * constructed without a payment ID.
+     */
+    public function amount(): ?Amount
+    {
+        return $this->detail->amount();
+    }
+
+    public function equals(self $other): bool
+    {
+        return $this->detail->billId === $other->detail->billId
+            && $this->detail->paymentId === $other->detail->paymentId;
     }
 
     public function type(): BillType

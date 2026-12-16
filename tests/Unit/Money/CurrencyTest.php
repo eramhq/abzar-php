@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Eram\Abzar\Tests\Unit\Money;
 
+use Eram\Abzar\Exception\FormatException;
+use Eram\Abzar\Exception\MoneyException;
+use Eram\Abzar\Money\Amount;
 use Eram\Abzar\Money\Currency;
 use Eram\Abzar\Money\Unit;
+use Eram\Abzar\Validation\ErrorCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -98,5 +102,70 @@ final class CurrencyTest extends TestCase
     public function test_convert_rial_to_toman_keeps_type(int $rials, int|float $expected): void
     {
         self::assertSame($expected, Currency::convert($rials, Unit::RIAL, Unit::TOMAN));
+    }
+
+    /** @return iterable<string, array{string, Unit, int}> */
+    public static function parseCases(): iterable
+    {
+        yield 'persian toman'              => ['۱،۲۳۴ تومان', Unit::TOMAN, 12_340];
+        yield 'persian toman remainder'    => ['۱،۲۳۴.۵ تومان', Unit::TOMAN, 12_345];
+        yield 'arabic decimal separator'   => ['۱،۲۳۴٫۵ تومان', Unit::TOMAN, 12_345];
+        yield 'colloquial toman'           => ['۵۰,۰۰۰ تومن', Unit::TOMAN, 500_000];
+        yield 'persian rial overrides def' => ['۱۲،۳۴۰ ریال', Unit::TOMAN, 12_340];
+        yield 'arabic yeh rial'            => ['۵۰۰ ريال', Unit::TOMAN, 500];
+        yield 'english toman'              => ['120,000 Toman', Unit::RIAL, 1_200_000];
+        yield 'english irr leading'        => ['IRR 250 000', Unit::TOMAN, 250_000];
+        yield 'bare digits default toman'  => ['۱۲۰،۰۰۰', Unit::TOMAN, 1_200_000];
+        yield 'bare digits default rial'   => ['۱۲۰،۰۰۰', Unit::RIAL, 120_000];
+        yield 'leading plus'               => ['+500 تومان', Unit::TOMAN, 5_000];
+        yield 'negative zero'              => ['-0 تومان', Unit::TOMAN, 0];
+        yield 'negative zero rial'         => ['-0 ریال', Unit::RIAL, 0];
+        yield 'trailing zero fraction'     => ['100.00 ریال', Unit::RIAL, 100];
+    }
+
+    #[DataProvider('parseCases')]
+    public function test_parse_valid_inputs(string $input, Unit $defaultUnit, int $expectedRials): void
+    {
+        self::assertSame($expectedRials, Currency::parse($input, $defaultUnit)->inRials());
+    }
+
+    public function test_parse_round_trips_currency_format(): void
+    {
+        foreach ([0, 5, 10, 12_345, 1_200_000] as $rials) {
+            $amount = Amount::fromRials($rials);
+            self::assertTrue(Currency::parse(Currency::format($amount, Unit::TOMAN))->equals($amount));
+            self::assertTrue(Currency::parse(Currency::format($amount, Unit::RIAL))->equals($amount));
+        }
+    }
+
+    public function test_parse_rejects_invalid_and_sub_rial_inputs(): void
+    {
+        foreach (['', '   ', 'تومان', 'abc', '10.5 ریال', '10.25 تومان'] as $bad) {
+            try {
+                Currency::parse($bad);
+                self::fail("Expected FormatException for '{$bad}'");
+            } catch (FormatException $e) {
+                self::assertSame(ErrorCode::CURRENCY_INVALID_FORMAT, $e->errorCode());
+            }
+        }
+    }
+
+    public function test_parse_rejects_negative_and_overflow(): void
+    {
+        foreach (['-500 تومان', '-1 ریال'] as $neg) {
+            try {
+                Currency::parse($neg);
+                self::fail("Expected MoneyException for '{$neg}'");
+            } catch (MoneyException $e) {
+                self::assertSame(ErrorCode::AMOUNT_NEGATIVE, $e->errorCode());
+            }
+        }
+
+        try {
+            Currency::parse('999999999999999999999 ریال');
+            self::fail('Expected MoneyException on overflow');
+        } catch (MoneyException $e) {
+            self::assertSame(ErrorCode::AMOUNT_OVERFLOW, $e->errorCode());
+        }
     }
 }

@@ -80,14 +80,16 @@ Per-validator pages explain when each code fires: [National ID](national-id.md),
 
 | Code | Persian message | Emitted by | Kind |
 |---|---|---|---|
-| `NUMBER_FORMATTER.INVALID_FORMAT` | مقدار ورودی عددی معتبر نیست | `NumberFormatter::withSeparators()`, `Currency::format()` | thrown: `FormatException` |
+| `NUMBER_FORMATTER.INVALID_FORMAT` | مقدار ورودی عددی معتبر نیست | `NumberFormatter::withSeparators()`, `NumberToWords::convert()`, `Currency::format()` | thrown: `FormatException` |
 | `NUMBER_TO_WORDS.OUT_OF_RANGE` | مقدار ورودی برای تبدیل به حروف خارج از محدوده پشتیبانی شده است | `NumberToWords::convert()` | thrown: `FormatException` |
 | `NUMBER_TO_WORDS.PRECISION_LOSS` | دقت عدد اعشاری از محدوده شناور PHP بیشتر است؛ مقدار را به‌صورت رشته ارسال کنید | `NumberToWords::convert()` | thrown: `FormatException` |
 | `ORDINAL_NUMBER.NON_POSITIVE` | عدد ترتیبی باید بزرگ‌تر از صفر باشد | `OrdinalNumber::toWord()`, `toShort()` | thrown: `FormatException` |
 | `ORDINAL_NUMBER.EMPTY_INPUT` | ورودی نمی‌تواند خالی باشد | `OrdinalNumber::addSuffix()` | thrown: `FormatException` |
 | `TIME_AGO.INVALID_TIMESTAMP` | تاریخ ورودی قابل تبدیل نیست | `TimeAgo` | thrown: `FormatException` |
-| `AMOUNT.NEGATIVE` | مبلغ نمی‌تواند منفی باشد | `Amount` | thrown: `MoneyException` |
-| `AMOUNT.OVERFLOW` | مبلغ از حداکثر مقدار قابل نمایش بیشتر است | `Amount` | thrown: `MoneyException` |
+| `AMOUNT.NEGATIVE` | مبلغ نمی‌تواند منفی باشد | `Amount`, `Currency::parse()` | thrown: `MoneyException` |
+| `AMOUNT.OVERFLOW` | مبلغ از حداکثر مقدار قابل نمایش بیشتر است | `Amount`, `Currency::parse()` | thrown: `MoneyException` |
+| `AMOUNT.INVALID_RATIO` | نسبت‌های تقسیم مبلغ نامعتبر است | `Amount::allocate()` | thrown: `MoneyException` |
+| `CURRENCY.INVALID_FORMAT` | فرمت مبلغ ورودی معتبر نیست | `Currency::parse()` | thrown: `FormatException` |
 | `HTML.SEGMENTATION_FAILED` | پردازش متن HTML ناموفق بود | `DigitConverter::convertContent()`, `CharNormalizer::normalizeContent()` | thrown: `FormatException` |
 | `VALIDATION.FAILED` | اعتبارسنجی ناموفق بود | `ValidationException::fromResult()` | thrown: `ValidationException` |
 | `FAKE.INVALID_ARGUMENT` | آرگومان ورودی برای تولید داده آزمایشی نامعتبر است | `::fake()` generators | thrown: `ValidationException` |
@@ -95,4 +97,4 @@ Per-validator pages explain when each code fires: [National ID](national-id.md),
 
 `VALIDATION.FAILED` is a fallback. `ValidationException::fromResult()` uses it for a result that has no code, e.g. one built from plain-string errors.
 
-The `NUMBER_TO_WORDS.PRECISION_LOSS` message is reproduced exactly, but `NumberToWords::convert()` accepts only `int|float`; passing a Persian or arbitrary-precision decimal string is not a supported workaround. Use integer input within range or a separate decimal strategy. See [formatting](formatting.md).
+When a float triggers `NUMBER_TO_WORDS.PRECISION_LOSS`, pass the value as a decimal string instead (e.g. `NumberToWords::convert('1234567890123456.78')`) to avoid IEEE-754 rounding. See [formatting](formatting.md).

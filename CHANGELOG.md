@@ -4,8 +4,25 @@ All notable changes to this project are documented in this file. The format is l
 
 ## [Unreleased]
 
+### Added
+
+- `NumberToWords::convert(int|float|string $number)` now accepts decimal numeric strings (including Persian/Arabic digits, grouping separators, and `٫`) to convert high-precision decimals and large integers up to quintillions without IEEE-754 rounding.
+- `Amount::zero()`, `Amount::sum()`, `Amount::min()`, `Amount::max()`, and `Amount::allocate(array $ratios)` for exact proportional rial splitting without rounding loss, plus `ErrorCode::AMOUNT_INVALID_RATIO`.
+- `Currency::parse(string $input, Unit $defaultUnit = Unit::TOMAN): Amount` for parsing human-typed and `Currency::format()`-rendered Toman/Rial strings, plus `ErrorCode::CURRENCY_INVALID_FORMAT`.
+- `BillId::from()` / `BillId::tryFrom()` now accept an optional `?string $paymentId = null` for single-field construction; added `BillId::value()`, `BillId::amount(): ?Amount`, and `BillIdDetails::amount(): ?Amount`.
+- `equals(self $other): bool` on all 8 validator value objects (`NationalId`, `LegalId`, `CardNumber`, `Iban`, `PhoneNumber`, `PostalCode`, `BillId`, `PlateNumber`).
+- `LegalId::extractAll(string $text): list<LegalId>` for extracting 11-digit legal-entity IDs from free text.
+- `persianName(): string` on `BillType`, `PlateType`, and `PhoneNumberType`.
+- `LookupAndExtractionContractTest` lifting `extractCardNumber`, `getBankNameFromCardNumber`, `getPlaceByIranNationalId`, `numberplate`, and `bill` amount vectors from `persian-tools`.
+
+### Changed (breaking — 0.x)
+
+- Removed deprecated `PlateType::GOVERNMENT_CIV` and `PlateType::RENTAL` cases (deprecated since `0.7.0-beta`).
+- Merged duplicate `Bank::GHARZ_MEHR` case into `Bank::MEHR_IRAN`; `'بانک قرض الحسنه مهر'` and `'بانک قرض الحسنه مهر ایران'` now resolve to `Bank::MEHR_IRAN` via `Bank::fromPersian()`.
+
 ### Fixed
 
+- Added missing National ID city prefix `254` (`استهبان`, `فارس`) to `NationalIdCityCodes`.
 - `NumberToWords::convert()` now handles `PHP_INT_MIN` without float overflow and raises `NUMBER_TO_WORDS.OUT_OF_RANGE` for `NAN` (instead of `PRECISION_LOSS` / PHP 8.5 string-coercion warning).
 - `PhoneNumber::fake()` now rejects mobile `$operatorPrefix` values that do not start with `9` (e.g. `'123'`).
 - `HalfSpaceFixer::fix()` now binds `می` / `نمی` prefixes immediately after opening brackets, quotes, or punctuation (e.g. `(می روم)` → `(می‌روم)`), matching its closing-mark suffix handling.

@@ -160,4 +160,15 @@ class LegalIdTest extends TestCase
         // and 10 are not zero, so only the exact substr(3, 6) window matches.
         $this->assertSame([ErrorCode::LEGAL_ID_MIDDLE_ZEROS], LegalId::validate('12300000045')->errorCodes());
     }
+
+    public function test_extract_all_finds_valid_legal_ids_in_order(): void
+    {
+        $text = 'شناسه اول ۱۰۳۸۰۲۸۴۷۹۰، نامعتبر 10380284791، دومی 62527601891 و ۱۲رقمی 103802847901.';
+        $hits = LegalId::extractAll($text);
+
+        $this->assertSame(
+            ['10380284790', '62527601891'],
+            array_map(static fn (LegalId $id): string => $id->value(), $hits),
+        );
+    }
 }

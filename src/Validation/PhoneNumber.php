@@ -164,6 +164,11 @@ final class PhoneNumber implements \JsonSerializable, \Stringable
         return $this->detail->normalizedLocal;
     }
 
+    public function equals(self $other): bool
+    {
+        return $this->detail->normalizedLocal === $other->detail->normalizedLocal;
+    }
+
     public function e164(): string
     {
         return $this->detail->normalizedE164;

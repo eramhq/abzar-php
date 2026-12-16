@@ -37,7 +37,6 @@ enum Bank: string
     case SHAHR             = 'shahr';
     case SADERAT           = 'saderat';
     case SANAT_MADAN       = 'sanat-madan';
-    case GHARZ_MEHR        = 'gharz-mehr';
     case GHAVAMIN          = 'ghavamin';
     case KARAFARIN         = 'karafarin';
     case KESHAVARZI        = 'keshavarzi';
@@ -79,7 +78,6 @@ enum Bank: string
             self::SHAHR             => 'بانک شهر',
             self::SADERAT           => 'بانک صادرات ایران',
             self::SANAT_MADAN       => 'بانک صنعت و معدن',
-            self::GHARZ_MEHR        => 'بانک قرض الحسنه مهر',
             self::GHAVAMIN          => 'بانک قوامین',
             self::KARAFARIN         => 'بانک کارآفرین',
             self::KESHAVARZI        => 'بانک کشاورزی',
@@ -124,10 +122,12 @@ enum Bank: string
     protected static function persianAliases(): array
     {
         return [
-            'بانک مرکزی ایران' => self::MARKAZI,
-            'موسسه کوثر'        => self::KOSAR,
-            'موسسه نور'         => self::NOOR,
-            'بانک قرض الحسنه رسالت' => self::RESALAT,
+            'بانک مرکزی ایران'      => self::MARKAZI,
+            'موسسه کوثر'             => self::KOSAR,
+            'موسسه نور'              => self::NOOR,
+            'بانک قرض الحسنه رسالت'  => self::RESALAT,
+            'بانک قرض الحسنه مهر'    => self::MEHR_IRAN,
+            'بانک قرض الحسنه مهر ایران' => self::MEHR_IRAN,
         ];
     }
 }

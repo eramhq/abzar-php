@@ -78,14 +78,16 @@ $r->errorCodes()[0]->message(); // 'کد ملی نامعتبر است'
 
 | کد | پیام دقیق کتابخانه | API | نوع |
 |---|---|---|---|
-| `NUMBER_FORMATTER.INVALID_FORMAT` | مقدار ورودی عددی معتبر نیست | `NumberFormatter::withSeparators()`, `Currency::format()` | exception: `FormatException` |
+| `NUMBER_FORMATTER.INVALID_FORMAT` | مقدار ورودی عددی معتبر نیست | `NumberFormatter::withSeparators()`, `NumberToWords::convert()`, `Currency::format()` | exception: `FormatException` |
 | `NUMBER_TO_WORDS.OUT_OF_RANGE` | مقدار ورودی برای تبدیل به حروف خارج از محدوده پشتیبانی شده است | `NumberToWords::convert()` | exception: `FormatException` |
 | `NUMBER_TO_WORDS.PRECISION_LOSS` | دقت عدد اعشاری از محدوده شناور PHP بیشتر است؛ مقدار را به‌صورت رشته ارسال کنید | `NumberToWords::convert()` | exception: `FormatException` |
 | `ORDINAL_NUMBER.NON_POSITIVE` | عدد ترتیبی باید بزرگ‌تر از صفر باشد | `OrdinalNumber::toWord()`, `toShort()` | exception: `FormatException` |
 | `ORDINAL_NUMBER.EMPTY_INPUT` | ورودی نمی‌تواند خالی باشد | `OrdinalNumber::addSuffix()` | exception: `FormatException` |
 | `TIME_AGO.INVALID_TIMESTAMP` | تاریخ ورودی قابل تبدیل نیست | `TimeAgo` | exception: `FormatException` |
-| `AMOUNT.NEGATIVE` | مبلغ نمی‌تواند منفی باشد | `Amount` | exception: `MoneyException` |
-| `AMOUNT.OVERFLOW` | مبلغ از حداکثر مقدار قابل نمایش بیشتر است | `Amount` | exception: `MoneyException` |
+| `AMOUNT.NEGATIVE` | مبلغ نمی‌تواند منفی باشد | `Amount`, `Currency::parse()` | exception: `MoneyException` |
+| `AMOUNT.OVERFLOW` | مبلغ از حداکثر مقدار قابل نمایش بیشتر است | `Amount`, `Currency::parse()` | exception: `MoneyException` |
+| `AMOUNT.INVALID_RATIO` | نسبت‌های تقسیم مبلغ نامعتبر است | `Amount::allocate()` | exception: `MoneyException` |
+| `CURRENCY.INVALID_FORMAT` | فرمت مبلغ ورودی معتبر نیست | `Currency::parse()` | exception: `FormatException` |
 | `HTML.SEGMENTATION_FAILED` | پردازش متن HTML ناموفق بود | `DigitConverter::convertContent()`, `CharNormalizer::normalizeContent()` | exception: `FormatException` |
 | `VALIDATION.FAILED` | اعتبارسنجی ناموفق بود | `ValidationException::fromResult()` | exception: `ValidationException` |
 | `FAKE.INVALID_ARGUMENT` | آرگومان ورودی برای تولید داده آزمایشی نامعتبر است | متدهای `::fake()` | exception: `ValidationException` |
@@ -96,4 +98,4 @@ $r->errorCodes()[0]->message(); // 'کد ملی نامعتبر است'
 
 مطالب مرتبط: [مدیریت خطا](error-handling.md)، [اعتبارسنجی](validation.md).
 
-پیام `NUMBER_TO_WORDS.PRECISION_LOSS` عینا از کتابخانه آمده، اما `NumberToWords::convert()` فقط `int|float` می‌گیرد. دادن string فارسی یا decimal با دقت دلخواه راه‌حل پشتیبانی‌شده نیست. از integer در محدوده مجاز یا روش جداگانه برای اعشار استفاده کنید. [نمایش عدد](formatting.md) را ببینید.
+در صورت بروز خطای `NUMBER_TO_WORDS.PRECISION_LOSS`، مقدار را به‌صورت رشته اعشاری (مثلا `NumberToWords::convert('1234567890123456.78')`) ارسال کنید تا بدون افت دقت IEEE-754 تبدیل شود. [نمایش عدد](formatting.md) را ببینید.

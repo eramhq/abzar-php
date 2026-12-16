@@ -170,6 +170,11 @@ final class PlateNumber implements \JsonSerializable, \Stringable
         return (string) $this;
     }
 
+    public function equals(self $other): bool
+    {
+        return $this->value() === $other->value();
+    }
+
     public function twoDigit(): string
     {
         return $this->detail->twoDigit;
