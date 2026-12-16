@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is l
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-16
+
+Pre-1.0 API polish, money/formatting additions, edge-case fixes, full Persian documentation parity, and PHPStan level 9. **Contains minor breaking changes** (deprecated `PlateType` cases removed, duplicate `Bank::GHARZ_MEHR` merged into `Bank::MEHR_IRAN`): see [UPGRADE.md](UPGRADE.md).
+
 ### Added
 
 - `NumberToWords::convert(int|float|string $number)` now accepts decimal numeric strings (including Persian/Arabic digits, grouping separators, and `٫`) to convert high-precision decimals and large integers up to quintillions without IEEE-754 rounding.

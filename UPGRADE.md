@@ -1,8 +1,8 @@
 # Upgrade guide
 
-## 0.8 → 0.9 (Unreleased)
+## 0.8 → 0.9
 
-Pre-1.0 cleanup and additive features ahead of `1.0.0`.
+Pre-1.0 cleanup and additive features ahead of `1.0.0`. Use `composer require 'eram/abzar:^0.9'` to install `0.9.0` and later `0.9` patches below `0.10`.
 
 ### Breaking changes
 

@@ -13,7 +13,7 @@ final class DataSources
     public const SOURCE = 'persian-tools@5.0.0-beta.0';
 
     /** Date of the last data refresh (YYYY-MM-DD, UTC). */
-    public const UPDATED_AT = '2026-10-01';
+    public const UPDATED_AT = '2026-12-16';
 
     private function __construct()
     {

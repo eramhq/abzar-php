@@ -15,12 +15,12 @@ description: "Install Abzar with Composer and check required PHP extensions."
 ## Install via Composer
 
 ```bash
-composer require 'eram/abzar:^0.8.1'
+composer require 'eram/abzar:^0.9'
 composer check-platform-reqs
 php -m
 ```
 
-`^0.8.1` allows releases from `0.8.1` up to, but not including, `0.9`; it does not pin one exact release. Release `0.8.1` has no prerelease suffix and does not require a beta stability flag. The API remains pre-1.0. Commit your application's `composer.lock` for reproducible installs. Never bypass platform checks to hide a missing extension. The web server and CLI can use different PHP configurations.
+`^0.9` allows releases from `0.9.0` up to, but not including, `0.10`; it does not pin one exact release. Release `0.9.0` has no prerelease suffix and does not require a beta stability flag. The API remains pre-1.0. Commit your application's `composer.lock` for reproducible installs. Never bypass platform checks to hide a missing extension. The web server and CLI can use different PHP configurations.
 
 ## Verify the install
 

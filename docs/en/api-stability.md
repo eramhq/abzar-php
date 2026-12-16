@@ -9,7 +9,7 @@ Abzar follows [Semantic Versioning](https://semver.org/). This page spells out w
 
 ## Current status: `0.x`
 
-Release `0.8.1` has no prerelease suffix. While Abzar is in `0.x`, breaking changes can happen in any minor release. Use `^0.8.1` and review the [CHANGELOG](../../CHANGELOG.md) before upgrading.
+Release `0.9.0` has no prerelease suffix. While Abzar is in `0.x`, breaking changes can happen in any minor release. Use `^0.9` and review the [CHANGELOG](../../CHANGELOG.md) before upgrading.
 
 From `1.0.0` onward, the commitments below apply.
 
