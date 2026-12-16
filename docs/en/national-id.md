@@ -55,7 +55,7 @@ $id = NationalId::from('0013542419');              // NationalId, or throws Vali
 A checksum-valid ID whose 3-digit prefix isn't in the bundled city table is **valid** with a warning, and `city` / `province` are `null`:
 
 ```php
-$r = NationalId::validate('2540201288');
+$r = NationalId::validate('9997657934');
 $r->isValid();         // true
 $r->isStrictlyValid(); // false — has a warning
 $r->warningCodes();    // [ErrorCode::NATIONAL_ID_UNKNOWN_CITY_CODE]

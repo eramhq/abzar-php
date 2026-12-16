@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file. The format is l
 - `LegalId::extractAll(string $text): list<LegalId>` for extracting 11-digit legal-entity IDs from free text.
 - `persianName(): string` on `BillType`, `PlateType`, and `PhoneNumberType`.
 - `LookupAndExtractionContractTest` lifting `extractCardNumber`, `getBankNameFromCardNumber`, `getPlaceByIranNationalId`, `numberplate`, and `bill` amount vectors from `persian-tools`.
+- Full section-for-section Persian documentation parity across all 28 public pages, Eloquent custom cast and Doctrine DBAL custom type recipes for `Amount`, complete static-cache inventory in `async-runtimes.md`, and orphan-page + EN/FA section-parity checks in `composer docs:check`.
 
 ### Changed (breaking — 0.x)
 

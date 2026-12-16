@@ -1,11 +1,13 @@
 ---
-title: "تومان و ریال"
-description: "محاسبه مبلغ با Amount و نمایش تومان و ریال بدون حذف باقی‌مانده ریالی."
+title: "پول و واحد ارز (تومان و ریال)"
+description: "محاسبات ایمن با ریال صحیح، تقسیم نسبتی و نمایش تومان بدون حذف باقیمانده."
 ---
 
-# تومان و ریال
+# پول و واحد ارز
 
-`Amount` مبلغ را به صورت تعداد صحیح ریال نگه می‌دارد. `Currency` آن را با واحد و ارقام دلخواه نمایش می‌دهد. این ترکیب از اشتباه ضرب و تقسیم در ۱۰ جلوگیری می‌کند.
+`Eram\Abzar\Money\Currency` مبلغ‌ها را بین تومان و ریال قالب‌بندی، تبدیل و پارس می‌کند.
+
+## نمونه کوتاه
 
 ```php
 <?php
@@ -19,6 +21,7 @@ echo $price->toWords(), "\n";
 echo $price->inToman(), "\n";
 echo $price->times(2)->inRials(), "\n";
 echo Currency::format($price, Unit::RIAL), "\n";
+echo Currency::parse('۱،۲۳۴.۵ تومان')->inRials(), "\n";
 ```
 
 ```text
@@ -27,53 +30,113 @@ echo Currency::format($price, Unit::RIAL), "\n";
 1234
 24690
 ۱۲،۳۴۵ ریال
+12345
 ```
 
-## نمایش و تبدیل
+## نمونه‌های بیشتر
 
-`Currency::format()` ورودی `int|float|string|Amount` می‌گیرد. مقدار پیش‌فرض `unit` برابر `Unit::TOMAN`، گزینه `persianDigits` برابر `true`، گزینه `withUnit` برابر `true` و `separator` برابر `،` است. string عددی می‌تواند ارقام فارسی یا عربی و جداکننده `،`، `٬` یا `,` داشته باشد.
+```php
+use Eram\Abzar\Money\Amount;
+use Eram\Abzar\Money\Currency;
+use Eram\Abzar\Money\Unit;
 
-برای ورودی scalar، واحد فقط برچسب نمایش است: `Currency::format(1234, Unit::RIAL)` عدد ۱۲۳۴ را ریال فرض می‌کند؛ از تومان تبدیل نمی‌کند. ولی `Amount` واحد داخلی مشخصی دارد و برای نمایش تبدیل می‌شود.
+Currency::format(1234);                                    // ۱،۲۳۴ تومان
+Currency::format(12340, Unit::RIAL, persianDigits: false); // 12،340 ریال
+Currency::format(1000, withUnit: false);                   // ۱،۰۰۰
+Currency::convert(1234, Unit::TOMAN, Unit::RIAL);          // 12340
 
-`Currency::convert($amount, $from, $to)` برای تومان به ریال ضرب در ۱۰ و برای ریال به تومان تقسیم بر ۱۰ انجام می‌دهد. اگر ورودی integer و تقسیم دقیق باشد خروجی integer است؛ در غیر این صورت float می‌شود. ورودی float همان float می‌ماند. این متد محدودیت مقدار منفی و محافظت از سرریز `Amount` را ندارد.
+// شیء Amount با واحد درخواستی نمایش داده می‌شود و باقیمانده ریالی حفظ می‌شود.
+Currency::format(Amount::fromRials(12_345));               // '۱،۲۳۴.۵ تومان'
+Currency::format(Amount::fromToman(50_000), Unit::RIAL);   // '۵۰۰،۰۰۰ ریال'
 
-## محاسبه
+// تبدیل رشته قالب‌بندی‌شده یا ورودی کاربر به Amount.
+Currency::parse('۱۲۰،۰۰۰ تومان')->inRials();              // 1200000
+Currency::parse('۱۲۰،۰۰۰', Unit::RIAL)->inRials();        // 120000
+```
+
+## گزینه‌ها
+
+| پارامتر | پیش‌فرض | کاربرد |
+|---|---|---|
+| `amount` | — | `int`، `float`، رشته عددی یا `Amount`. رشته‌ها ابتدا نرمال‌سازی رقم می‌شوند و جداکننده‌های `،` / `٬` / `,` را می‌پذیرند. |
+| `unit` | `TOMAN` | `Unit::TOMAN` یا `Unit::RIAL`. |
+| `persianDigits` | `true` | تبدیل ارقام خروجی به فارسی (`۰-۹`). |
+| `withUnit` | `true` | افزودن نام واحد (`تومان` / `ریال`). |
+| `separator` | `'،'` | جداکننده هزارگان. گزینه‌های رایج: `'٬'` یا `','`. |
+
+## تبدیل واحد
+
+`Currency::convert()` تبدیل ×۱۰ و ÷۱۰ بین تومان و ریال را انجام می‌دهد. برای ورودی صحیح، تبدیل ریال به تومان در صورت بخش‌پذیر بودن بر ۱۰ مقدار `int` و در غیر این صورت `float` برمی‌گرداند. تبدیل اسکالر کنترل سرریز یا منفی بودنِ `Amount` را ندارد.
+
+در فارسی واحدهای پول جمع بسته نمی‌شوند (`۱ تومان` و `۱۰۰ تومان`)، بنابراین نیازی به منطق جمع‌سازی نیست.
+
+برای محاسبات و مقایسه‌ها از شیء مقدار `Amount` (`Eram\Abzar\Money\Amount`) استفاده کنید که مبلغ را داخلی به ریال نگه می‌دارد.
+
+## کلاس Amount
+
+`Eram\Abzar\Money\Amount` یک شیء مقدار تغییرناپذیر و غیرمنفی است. واحد داخلی همواره ریال است، سازنده‌ها هم ریال و هم تومان می‌پذیرند و عملیات ریاضی نمونه جدید برمی‌گردانند.
 
 ```php
 use Eram\Abzar\Money\Amount;
 
 $subtotal = Amount::fromToman(120_000);
-$vat = $subtotal->percentOf(9); // 108000 rials
-$total = $subtotal->add($vat); // 1308000 rials
-$total->times(3)->inRials(); // 3924000
-$subtotal->inRials(); // 1200000
+$vat      = $subtotal->percentOf(9);                 // 108,000 ریال
+$total    = $subtotal->add($vat);                    // 1,308,000 ریال
+$qty      = $total->times(3);                        // 3,924,000 ریال
+
+$amounts = [$total, $subtotal];
+usort($amounts, fn (Amount $a, Amount $b) => $a->compareTo($b));
 ```
 
-`Amount` تغییرناپذیر و غیرمنفی است. محاسبات object جدید می‌دهند؛ مقایسه‌ها boolean یا integer برمی‌گردانند.
+### نمایش به حروف
 
-| متد | نتیجه و نکته |
-|---|---|
-| `fromRials(int $rials)` | ساخت مبلغ ریالی؛ مقدار منفی خطا دارد |
-| `fromToman(int $toman)` | ساخت مبلغ تومانی؛ منفی و سرریز خطا دارند |
-| `inRials()` | کل مبلغ به صورت integer ریال |
-| `inToman()` | بخش صحیح تومان؛ باقی‌مانده حذف می‌شود |
-| `add(Amount)` | جمع با بررسی سرریز |
-| `subtract(Amount)` | تفریق؛ نتیجه منفی خطا دارد |
-| `times(int $qty)` | ضرب در تعداد غیرمنفی؛ صفر، مبلغ صفر می‌دهد |
-| `percentOf(int\|float $pct, int $mode = PHP_ROUND_HALF_EVEN)` | درصد مبلغ، گرد شده به نزدیک‌ترین ریال |
-| `equals(Amount)`, `isZero()` | مقایسه برابری و صفر بودن |
-| `greaterThan(Amount)`, `lessThan(Amount)` | مقایسه بزرگ‌تر و کوچک‌تر |
-| `greaterThanOrEqual(Amount)`, `lessThanOrEqual(Amount)` | مقایسه همراه برابری |
-| `compareTo(Amount)` | مقدار `-1`، `0` یا `1`؛ مناسب `usort` |
-| `toWords(Unit $unit = Unit::TOMAN)` | متن فارسی با واحد و باقی‌مانده ریالی |
-| `jsonSerialize()` | آرایه با کلید `rials`؛ JSON نمونه `{"rials":12345}` |
+`toWords()` مبلغ را برای چک، فاکتور و رسید به حروف فارسی می‌نویسد. پیش‌فرض آن تومان است و باقیمانده ریالی را حذف نمی‌کند:
+
+```php
+use Eram\Abzar\Money\Amount;
+use Eram\Abzar\Money\Unit;
+
+Amount::fromRials(1_200_000)->toWords();           // 'یکصد و بیست هزار تومان'
+Amount::fromRials(1_200_000)->toWords(Unit::RIAL); // 'یک میلیون و دویست هزار ریال'
+Amount::fromRials(12_345)->toWords();              // 'یک هزار و دویست و سی و چهار تومان و پنج ریال'
+Amount::fromRials(5)->toWords();                   // 'پنج ریال'
+Amount::fromRials(0)->toWords();                   // 'صفر تومان'
+```
+
+کل بازه `int` را پوشش می‌دهد و هیچ‌گاه استثنا پرتاب نمی‌کند.
+
+### مرجع متدها
+
+| متد | خروجی | توضیح |
+|---|---|---|
+| `zero()` | `Amount` | مبلغ صفر ریال (`Amount::fromRials(0)`). |
+| `fromRials(int $rials)` | `Amount` | برای مقدار منفی `AMOUNT_NEGATIVE` پرتاب می‌کند. |
+| `fromToman(int $toman)` | `Amount` | برای منفی `AMOUNT_NEGATIVE` و بالای `PHP_INT_MAX / 10` خطای `AMOUNT_OVERFLOW` می‌دهد. |
+| `sum(Amount ...$amounts)` | `Amount` | جمع صفر یا چند مبلغ (ورودی خالی برابر `Amount::zero()`). در سرریز `AMOUNT_OVERFLOW` پرتاب می‌کند. |
+| `min(Amount $first, Amount ...$rest)` / `max(...)` | `Amount` | کوچک‌ترین یا بزرگ‌ترین مبلغ. |
+| `inRials()` | `int` | مقدار دقیق به ریال. |
+| `inToman()` | `int` | اگر بر ۱۰ بخش‌پذیر نباشد باقیمانده ریالی را حذف (truncate) می‌کند. |
+| `isZero()` | `bool` | |
+| `equals(Amount)` | `bool` | |
+| `greaterThan(Amount)` / `lessThan(Amount)` | `bool` | |
+| `greaterThanOrEqual(Amount)` / `lessThanOrEqual(Amount)` | `bool` | بررسی آستانه. |
+| `compareTo(Amount)` | `int` | `-1` / `0` / `1`؛ مناسب `usort`. |
+| `add(Amount)` | `Amount` | در صورت سرریز `PHP_INT_MAX` خطای `AMOUNT_OVERFLOW` پرتاب می‌کند. |
+| `subtract(Amount)` | `Amount` | اگر حاصل منفی شود `AMOUNT_NEGATIVE` پرتاب می‌کند. |
+| `times(int $qty)` | `Amount` | برای تعداد منفی `AMOUNT_NEGATIVE` و در سرریز `AMOUNT_OVERFLOW` می‌دهد. `times(0)` صفر است. |
+| `percentOf(int\|float $pct, int $mode = PHP_ROUND_HALF_EVEN)` | `Amount` | گرد کردن بانکی به‌صورت پیش‌فرض. برای درصد منفی `AMOUNT_NEGATIVE` و در `NAN`/`INF`/سرریز `AMOUNT_OVERFLOW` می‌دهد. |
+| `allocate(list<int> $ratios)` | `non-empty-list<Amount>` | تقسیم نسبتی بدون اتلاف حتی یک ریال (`[1, 1, 1]` روی ۱۰۰ ریال ← `[34, 33, 33]`). برای نسبت خالی/منفی/صفر `AMOUNT_INVALID_RATIO` پرتاب می‌کند. |
+| `toWords(Unit $unit = Unit::TOMAN)` | `string` | حروف فارسی همراه واحد؛ باقیمانده ریالی به‌صورت `… و N ریال` اضافه می‌شود. |
+| `jsonSerialize()` | `array{rials: int}` | `json_encode($amount)` → `{"rials": …}`. |
+
+همه خطاهای `Amount` از نوع `Eram\Abzar\Exception\MoneyException` هستند و با `catch (AbzarException)` قابل دریافت‌اند.
 
 ## دقت و اشتباه‌های رایج
 
-`Amount` کسری از یک ریال نگه نمی‌دارد. پنج ریال در ۱۲۳۴۵ ریال حفظ می‌شود و در نمایش تومان به صورت `.۵` یا «و پنج ریال» می‌آید. برای ذخیره دقیق از `inRials()` استفاده کنید؛ `inToman()` باقی‌مانده را حذف می‌کند. سازنده‌ها integer می‌گیرند، نه string فارسی. قبل از cast، ورودی دارای اعشار را صریح بررسی و رد کنید.
+`Amount` عدد صحیح ریال ذخیره می‌کند نه کسری از یک ریال. در نمایش تومان، باقیمانده ریالی حفظ می‌شود (`12,345` ریال ← `۱،۲۳۴.۵ تومان`) اما `inToman()` آن را حذف می‌کند؛ برای ذخیره دقیق همیشه از `inRials()` استفاده کنید. برای خواندن ورودی رشته‌ای کاربر از `Currency::parse()` استفاده کنید.
 
-`percentOf()` به طور پیش‌فرض از `PHP_ROUND_HALF_EVEN` استفاده می‌کند. محاسبه میانی float است و برای مبلغ‌های بزرگ‌تر از حدود 2^53 ریال ممکن است دقت کم شود. این API محاسبات با دقت نامحدود نیست. سقف integer به `PHP_INT_MAX` محیط بستگی دارد.
+`Currency::format(1234, Unit::RIAL)` عدد اسکالر `1234` را صرفا با برچسب ریال نمایش می‌دهد و از تومان ضرب نمی‌کند؛ در مقابل `Amount` واحد داخلی خود را می‌داند و هنگام نمایش تبدیل انجام می‌دهد.
 
-عملیات منفی `AMOUNT.NEGATIVE` و سرریز یا درصد نامتناهی `AMOUNT.OVERFLOW` ایجاد می‌کنند؛ نوع exception برابر `MoneyException` است. `toWords()` برای مبلغ غیرمنفی معتبر، کل محدوده integer را پوشش می‌دهد. مثلا پنج ریال را «پنج ریال» و صفر را «صفر تومان» می‌نویسد.
+`percentOf()` با حساب ممیز شناور میانی به نزدیک‌ترین ریال گرد می‌کند و بالاتر از حدود 2^53 ریال ممکن است دقت خود را از دست بدهد. سقف مبالغ وابسته به `PHP_INT_MAX` است.
 
 مطالب مرتبط: [نمایش عدد](formatting.md)، [حروف به عدد](words-to-number.md)، [مدیریت خطا](error-handling.md).

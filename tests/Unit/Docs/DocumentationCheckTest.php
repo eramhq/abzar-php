@@ -122,6 +122,23 @@ final class DocumentationCheckTest extends TestCase
         self::assertSame(1, $this->check()[0]);
     }
 
+    public function test_orphan_page_outside_navigation_fails(): void
+    {
+        file_put_contents($this->root . '/docs/en/orphan.md', "---\ntitle: Orphan\ndescription: Unlisted\n---\n\n# Orphan\n");
+        [$status, $output] = $this->check();
+        self::assertSame(1, $status);
+        self::assertStringContainsString('orphan page not listed in navigation.json', $output);
+    }
+
+    public function test_translation_h2_section_count_mismatch_fails(): void
+    {
+        $this->append("\n## First\n\n## Second\n");
+        file_put_contents($this->root . '/docs/fa/overview.md', "---\ntitle: معرفی\ndescription: راهنما\n---\n\n# معرفی\n\n## اول\n");
+        [$status, $output] = $this->check();
+        self::assertSame(1, $status);
+        self::assertStringContainsString('H2 section count (1) does not match English (2)', $output);
+    }
+
     /** @param list<string> $pages */
     private function navigation(array $pages): void
     {

@@ -1,15 +1,15 @@
 ---
-title: "شناسه قبض و پرداخت"
-description: "بررسی checksum قبض و ارتباط آن با شناسه پرداخت."
+title: "شناسه قبض و شناسه پرداخت"
+description: "اعتبارسنجی شناسه قبض، تطبیق با شناسه پرداخت و استخراج مبلغ و نوع قبض."
 ---
 
 # شناسه قبض و پرداخت
 
-`BillId` شناسه قبض را به‌تنهایی یا همراه شناسه پرداخت بررسی می‌کند.
+`Eram\Abzar\Validation\BillId` شناسه قبض بانکی ایران (`شناسه قبض`) و در صورت وجود، جفت آن با `شناسه پرداخت` را اعتبارسنجی می‌کند و نوع و مبلغ قبض را استخراج می‌کند.
 
-## نمونه قابل اجرا
+## نمونه کوتاه
 
-کد را کنار `vendor/` ذخیره و اجرا کنید:
+فایل را کنار `vendor/` ذخیره و با PHP اجرا کنید:
 
 ```php
 <?php
@@ -18,39 +18,85 @@ require 'vendor/autoload.php';
 use Eram\Abzar\Validation\BillId;
 
 $bill = BillId::from('7748317800142', '1770160');
-echo $bill->type()->value, "\n";
+echo $bill->type()->value, ' (', $bill->type()->persianName(), ")\n";
+echo $bill->amount()?->inRials(), "\n";
 var_dump(BillId::validatePair('7748317800142', '1770199')->isValid());
 ```
 
 ```text
-phone
+phone (تلفن ثابت)
+17000
 bool(false)
 ```
 
-## قواعد و نکته‌ها
+## نمونه‌های بیشتر
 
-`validate($billId)` یک فیلد را می‌گیرد و `detail()->paymentId` در نتیجه آن `null` است. `from($billId, $paymentId)` و `tryFrom($billId, $paymentId)` هر دو فیلد را لازم دارند. `validatePair()` همان بررسی جفت را بدون ساخت value object انجام می‌دهد.
+```php
+use Eram\Abzar\Validation\BillId;
+use Eram\Abzar\Validation\BillType;
 
-شناسه قبض ۶ تا ۱۳ رقم دارد. رقم آخر checksum پیمانه ۱۱ و رقم قبل از آن نوع قبض است. شناسه پرداخت ۶ تا ۱۸ رقم دارد؛ دو رقم آخر با ترکیب شناسه قبض و بخش اول شناسه پرداخت محاسبه می‌شوند. وزن‌های `[2, 3, 4, 5, 6, 7]` از راست تکرار می‌شوند.
+$billId = '7748317800142';
+$paymentId = '1770160';
 
-| رقم نوع | مقدار `BillType` |
-|---|---|
-| 1 | `water` |
-| 2 | `electric` |
-| 3 | `gas` |
-| 4 | `phone` |
-| 5 | `mobile` |
-| 6 | `tax` |
-| 8 | `services` |
-| 9 | `passport` |
-| بقیه | `other` |
+// تک‌فیلدی: بسیاری از سیستم‌ها فقط شناسه قبض را ذخیره می‌کنند.
+$single = BillId::from($billId);     // paymentId() و amount() برابر null
+$r = BillId::validate($billId);
+$r->isValid();
+$r->detail()?->type;                 // enum BillType؛ paymentId برابر null
 
-`billId()`، `paymentId()` و `type()` جزئیات را می‌دهند. `fake(BillType::ELECTRIC)` قبض آزمایشی و `fakePaymentId($billId)` پرداخت سازگار با آن می‌سازد.
+// اعتبارسنجی جفت و ساخت شیء مقدار (VO).
+$bill = BillId::tryFrom($billId, $paymentId);
+if ($bill !== null) {
+    $type = $bill->type();           // BillType (WATER, ELECTRIC, GAS, PHONE, MOBILE, TAX, SERVICES, PASSPORT, OTHER)
+    $typeString = $type->value;      // 'water' | 'electric' | ...
+    $label = $type->persianName();   // 'تلفن ثابت'
+    $amount = $bill->amount();       // Amount (17,000 ریال) یا null بدون شناسه پرداخت
+}
 
-این بررسی بدهی، مبلغ یا وضعیت پرداخت را از صادرکننده قبض نمی‌پرسد. هر دو شناسه را string نگه دارید و معتبر بودن checksum را با پرداخت موفق اشتباه نگیرید.
+// بررسی cross-checksum بدون ساخت VO.
+BillId::validatePair($billId, $paymentId)->isValid();
+
+// داده آزمایشی: شناسه قبض ۱۳ رقمی و شناسه پرداخت هماهنگ با آن.
+$fakeBill    = BillId::fake(BillType::ELECTRIC);
+$fakePayment = BillId::fakePaymentId($fakeBill);
+```
+
+## الگوریتم
+
+- `bill_id` بین ۶ تا ۱۳ رقم است. رقم آخر رقم کنترل پیمانه ۱۱ روی ارقام قبلی است و رقم یکی‌مانده به آخر نوع قبض را مشخص می‌کند.
+- `payment_id` بین ۶ تا ۱۸ رقم است. دو رقم آخر رقم‌های کنترل متقاطع روی `bill_id + payment_prefix` و `bill_id + payment_prefix + first_checksum` هستند و ارقام پیش از ۵ رقم پایانی مبلغ را به هزار ریال نشان می‌دهند.
+
+بردار وزن‌ها `[2, 3, 4, 5, 6, 7]` است که از سمت راست تکرار می‌شود.
 
 ## کدهای خطا
 
-کدهای همین بخش و پیام دقیق کتابخانه در [جدول کدهای خطا](error-codes.md) آمده است. برای شرط‌های برنامه از کد استفاده کنید، نه متن پیام.
+| کد | زمان وقوع |
+|---|---|
+| `BILL_ID.EMPTY` | `bill_id` خالی است |
+| `BILL_ID.WRONG_LENGTH` | طول `bill_id` خارج از بازه ۶ تا ۱۳ رقم است |
+| `BILL_ID.INVALID_CHECKSUM` | رقم آخر `bill_id` با رقم کنترل پیمانه ۱۱ نمی‌خواند |
+| `BILL_ID.PAYMENT_EMPTY` | `payment_id` خالی است (فقط در اعتبارسنجی جفت) |
+| `BILL_ID.PAYMENT_WRONG_LENGTH` | طول `payment_id` خارج از بازه ۶ تا ۱۸ رقم است |
+| `BILL_ID.PAYMENT_MISMATCH` | رقم‌های کنترل متقاطع `payment_id` با `bill_id` تطابق ندارد |
 
-مطالب مرتبط: [اعتبارسنجی](validation.md)، [مدیریت خطا](error-handling.md)، [اتصال به فریم‌ورک](framework-integration.md).
+## تشخیص نوع قبض
+
+رقم یکی‌مانده به آخر در شناسه قبض:
+
+| رقم | نوع (`value`) | نام فارسی (`persianName()`) |
+|---|---|---|
+| 1 | `water` | آب |
+| 2 | `electric` | برق |
+| 3 | `gas` | گاز |
+| 4 | `phone` | تلفن ثابت |
+| 5 | `mobile` | تلفن همراه |
+| 6 | `tax` | مالیات |
+| 8 | `services` | عوارض شهرداری |
+| 9 | `passport` | گذرنامه |
+| سایر | `other` | سایر |
+
+## محدودیت‌ها و خطاهای رایج
+
+متدهای `validate($billId)`، `from($billId)` و `tryFrom($billId)` فقط شناسه قبض را بررسی می‌کنند و در این حالت `paymentId()` و `amount()` مقدار `null` دارند. `validatePair()` و `from($billId, $paymentId)` صرفا رقم‌های کنترل متقاطع را می‌سنجند و بدهی فعال، وضعیت پرداخت یا وجود قبض در سازمان صادرکننده را تایید نمی‌کنند. هر دو فیلد را رشته نگه دارید.
+
+مطالب مرتبط: [اعتبارسنجی](validation.md)، [خطاها و هشدارها](error-handling.md)، [کدهای خطا](error-codes.md).

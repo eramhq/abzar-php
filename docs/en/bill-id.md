@@ -18,12 +18,14 @@ require 'vendor/autoload.php';
 use Eram\Abzar\Validation\BillId;
 
 $bill = BillId::from('7748317800142', '1770160');
-echo $bill->type()->value, "\n";
+echo $bill->type()->value, ' (', $bill->type()->persianName(), ")\n";
+echo $bill->amount()?->inRials(), "\n";
 var_dump(BillId::validatePair('7748317800142', '1770199')->isValid());
 ```
 
 ```text
-phone
+phone (تلفن ثابت)
+17000
 bool(false)
 ```
 
@@ -37,6 +39,7 @@ $billId = '7748317800142';
 $paymentId = '1770160';
 
 // Single-field: many systems store only the bill ID.
+$single = BillId::from($billId);     // paymentId() and amount() are null
 $r = BillId::validate($billId);
 $r->isValid();
 $r->detail()?->type;                 // BillType enum; paymentId is null
@@ -46,6 +49,8 @@ $bill = BillId::tryFrom($billId, $paymentId);
 if ($bill !== null) {
     $type = $bill->type();           // BillType enum (WATER, ELECTRIC, GAS, PHONE, MOBILE, TAX, SERVICES, PASSPORT, OTHER)
     $typeString = $type->value;      // 'water' | 'electric' | ...
+    $label = $type->persianName();   // 'تلفن ثابت'
+    $amount = $bill->amount();       // Amount (17,000 rials) or null when paymentId is absent
 }
 
 // Same cross-checksum as ::from / ::tryFrom, without constructing a VO.
@@ -93,6 +98,6 @@ Last-digit-before-checksum of the bill ID:
 
 ## Limitations and common mistakes
 
-`validate($billId)` checks a bill alone; `from()` and `tryFrom()` require both IDs. `validatePair()` checks cross-checksums, not outstanding debt, payment status, or a live bill issuer. Keep both fields as strings.
+`validate($billId)` and single-argument `from($billId)` / `tryFrom($billId)` check a bill ID alone (with `paymentId()` and `amount()` returning `null`). `validatePair()` and two-argument `from($billId, $paymentId)` check cross-checksums, not outstanding debt, payment status, or a live bill issuer. Keep both fields as strings.
 
 Related: [validation](validation.md), [error handling](error-handling.md), [error codes](error-codes.md).

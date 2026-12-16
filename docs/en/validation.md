@@ -34,7 +34,7 @@ NULL
 | `from($input)` | Immutable value object | Throws `ValidationException` |
 | `tryFrom($input)` | Value object | `null` |
 
-`BillId` is the exception to the single-input signature: `validate($billId)` checks one field, while `from($billId, $paymentId)`, `tryFrom($billId, $paymentId)` and `validatePair()` require both fields.
+`BillId` accepts either a single bill ID (`validate($billId)`, `from($billId)`, `tryFrom($billId)`) or a bill + payment pair (`validatePair($billId, $paymentId)`, `from($billId, $paymentId)`, `tryFrom($billId, $paymentId)`). Every validator value object implements `equals(self $other)` on its canonical value.
 
 Warnings mean a bundled lookup did not resolve. They do not prevent object construction or extraction. `isStrictlyValid()` requires validity and zero warnings, but still does not verify the identifier with an external authority. Unknown plate letters yield `PlateType::OTHER`; other missing lookups generally yield `null`.
 
@@ -51,6 +51,6 @@ Warnings mean a bundled lookup did not resolve. They do not prevent object const
 
 A valid value may be unassigned, inactive or belong to someone else. Identity checks, OTP delivery, ownership checks and payment confirmation belong to separate services. Operator prefixes do not establish the current carrier after number portability. City/province metadata is not a person's current address.
 
-`fake()` produces structurally valid test data, not reserved fictional identifiers. Generated values may coincide with real identifiers. `extractAll()` is only available on NationalId, CardNumber, Iban, PhoneNumber, PostalCode and PlateNumber; matches are candidates, not proof of what a number means.
+`fake()` produces structurally valid test data, not reserved fictional identifiers. Generated values may coincide with real identifiers. `extractAll()` is available on `NationalId`, `LegalId`, `CardNumber`, `Iban`, `PhoneNumber`, `PostalCode`, and `PlateNumber`; matches are candidates, not proof of what a number means.
 
 Related: [errors and warnings](error-handling.md), [error codes](error-codes.md), [framework integration](framework-integration.md).

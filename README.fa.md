@@ -43,4 +43,4 @@ echo Currency::format(Amount::fromRials(12_345)), "\n";
 - [متن فارسی](docs/fa/persian-text.md) · [ارقام](docs/fa/digits.md) · [نمایش عدد](docs/fa/formatting.md) · [پول](docs/fa/currency.md)
 - [اتصال به فریم‌ورک](docs/fa/framework-integration.md) · [راهنمای ارتقا به انگلیسی](UPGRADE.md) · [تغییرات نسخه‌ها به انگلیسی](CHANGELOG.md)
 
-مجوز پروژه MIT است؛ [LICENSE](LICENSE) را ببینید. بخشی از الگوریتم‌ها و جدول‌ها از پروژه [persian-tools](https://github.com/persian-tools/persian-tools) با مجوز MIT گرفته شده است.
+مجوز پروژه MIT است؛ [LICENSE](LICENSE) را ببینید. بخشی از الگوریتم‌ها و جدول‌ها از پروژه [persian-tools](https://github.com/persian-tools/persian-tools) با مجوز MIT گرفته شده است. برای مشارکت، [راهنمای مشارکت](CONTRIBUTING.md) را بخوانید.

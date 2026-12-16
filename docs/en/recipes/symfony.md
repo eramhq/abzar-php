@@ -94,6 +94,51 @@ $card = \Eram\Abzar\Validation\CardNumber::tryFrom($dto->card);
 // $card?->bank(), $card?->bin(), $card?->bankEnum() etc.
 ```
 
+## Doctrine DBAL custom type for `Amount`
+
+Store whole-rial `BIGINT` columns in the database and hydrate `Eram\Abzar\Money\Amount` in entities:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Doctrine\Type;
+
+use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Types\Type;
+use Eram\Abzar\Money\Amount;
+
+final class RialAmountType extends Type
+{
+    public const NAME = 'rial_amount';
+
+    public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
+    {
+        return $platform->getBigIntTypeDeclarationSQL($column);
+    }
+
+    public function convertToPHPValue(mixed $value, AbstractPlatform $platform): ?Amount
+    {
+        return $value === null ? null : Amount::fromRials((int) $value);
+    }
+
+    public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): ?int
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return $value instanceof Amount ? $value->inRials() : Amount::fromRials((int) $value)->inRials();
+    }
+
+    public function getName(): string
+    {
+        return self::NAME;
+    }
+}
+```
+
 ## Result and limitations
 
 Save the constraint and its validator as matching class files in `src/Validator/`. In a Symfony application, enable attribute mapping and the usual service autoconfiguration (or register the validator with `validator.constraint_validator`). The constraint and `NotBlank` apply to the DTO property above.
