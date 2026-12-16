@@ -210,4 +210,37 @@ final class BillIdTest extends TestCase
         $result = BillId::validatePair('1117753200140', $paymentId);
         self::assertSame([ErrorCode::BILL_ID_PAYMENT_WRONG_LENGTH], $result->errorCodes());
     }
+
+    public function test_single_field_from_and_try_from(): void
+    {
+        $bill = BillId::from('7748317800142');
+        self::assertSame('7748317800142', $bill->value());
+        self::assertSame('7748317800142', $bill->billId());
+        self::assertNull($bill->paymentId());
+        self::assertNull($bill->amount());
+        self::assertSame(BillType::PHONE, $bill->type());
+
+        self::assertNotNull(BillId::tryFrom('7748317800142'));
+        self::assertNull(BillId::tryFrom('123'));
+    }
+
+    public function test_amount_decodes_payment_id(): void
+    {
+        $a = BillId::from('1117753200140', '12070160');
+        self::assertNotNull($a->amount());
+        self::assertSame(120_000, $a->amount()->inRials());
+        self::assertSame(12_000, $a->amount()->inToman());
+
+        $b = BillId::from('1177809000142', '570108');
+        self::assertNotNull($b->amount());
+        self::assertSame(5_000, $b->amount()->inRials());
+
+        $c = BillId::from('7748317800142', '1770160');
+        self::assertNotNull($c->amount());
+        self::assertSame(17_000, $c->amount()->inRials());
+
+        // Guard against manually constructed BillIdDetails with short paymentId
+        $shortDetail = new BillIdDetails('7748317800142', '12345', BillType::PHONE);
+        self::assertNull($shortDetail->amount());
+    }
 }

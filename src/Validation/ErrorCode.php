@@ -69,6 +69,9 @@ enum ErrorCode: string
 
     case AMOUNT_NEGATIVE                = 'AMOUNT.NEGATIVE';
     case AMOUNT_OVERFLOW                = 'AMOUNT.OVERFLOW';
+    case AMOUNT_INVALID_RATIO           = 'AMOUNT.INVALID_RATIO';
+
+    case CURRENCY_INVALID_FORMAT        = 'CURRENCY.INVALID_FORMAT';
 
     case HTML_SEGMENTATION_FAILED       = 'HTML.SEGMENTATION_FAILED';
 
@@ -136,6 +139,9 @@ enum ErrorCode: string
 
             self::AMOUNT_NEGATIVE                => 'مبلغ نمی‌تواند منفی باشد',
             self::AMOUNT_OVERFLOW                => 'مبلغ از حداکثر مقدار قابل نمایش بیشتر است',
+            self::AMOUNT_INVALID_RATIO           => 'نسبت‌های تقسیم مبلغ نامعتبر است',
+
+            self::CURRENCY_INVALID_FORMAT        => 'فرمت مبلغ ورودی معتبر نیست',
 
             self::HTML_SEGMENTATION_FAILED       => 'پردازش متن HTML ناموفق بود',
 

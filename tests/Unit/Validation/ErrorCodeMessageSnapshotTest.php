@@ -76,6 +76,9 @@ final class ErrorCodeMessageSnapshotTest extends TestCase
 
         yield 'amount negative'           => [ErrorCode::AMOUNT_NEGATIVE,               'مبلغ نمی‌تواند منفی باشد'];
         yield 'amount overflow'           => [ErrorCode::AMOUNT_OVERFLOW,               'مبلغ از حداکثر مقدار قابل نمایش بیشتر است'];
+        yield 'amount invalid ratio'      => [ErrorCode::AMOUNT_INVALID_RATIO,          'نسبت‌های تقسیم مبلغ نامعتبر است'];
+
+        yield 'currency invalid format'   => [ErrorCode::CURRENCY_INVALID_FORMAT,       'فرمت مبلغ ورودی معتبر نیست'];
 
         yield 'html segmentation failed'  => [ErrorCode::HTML_SEGMENTATION_FAILED,      'پردازش متن HTML ناموفق بود'];
 

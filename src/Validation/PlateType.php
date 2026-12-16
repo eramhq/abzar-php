@@ -17,14 +17,27 @@ enum PlateType: string
     case PUBLIC         = 'public';
     case POLICE         = 'police';
     case GOVERNMENT     = 'government';
-    /** @deprecated since 0.7 — no plate letter maps here; kept for BC. */
-    case GOVERNMENT_CIV = 'government-civil';
     case AGRICULTURAL   = 'agricultural';
-    /** @deprecated since 0.7 — no plate letter maps here; kept for BC. */
-    case RENTAL         = 'rental';
     case DISABLED       = 'disabled';
     case MILITARY       = 'military';
     case DIPLOMATIC     = 'diplomatic';
     case TEMPORARY      = 'temporary';
     case OTHER          = 'other';
+
+    public function persianName(): string
+    {
+        return match ($this) {
+            self::PRIVATE      => 'شخصی',
+            self::TAXI         => 'تاکسی',
+            self::PUBLIC       => 'عمومی',
+            self::POLICE       => 'پلیس',
+            self::GOVERNMENT   => 'دولتی',
+            self::AGRICULTURAL => 'کشاورزی',
+            self::DISABLED     => 'معلولین',
+            self::MILITARY     => 'نظامی',
+            self::DIPLOMATIC   => 'دیپلماتیک',
+            self::TEMPORARY    => 'گذر موقت',
+            self::OTHER        => 'سایر',
+        };
+    }
 }

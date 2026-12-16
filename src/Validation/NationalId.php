@@ -166,6 +166,11 @@ final class NationalId implements \JsonSerializable, \Stringable
         return $this->detail->value;
     }
 
+    public function equals(self $other): bool
+    {
+        return $this->detail->value === $other->detail->value;
+    }
+
     public function cityCode(): string
     {
         return $this->detail->cityCode;

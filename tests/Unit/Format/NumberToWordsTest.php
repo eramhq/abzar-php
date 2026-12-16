@@ -176,4 +176,48 @@ class NumberToWordsTest extends TestCase
             NumberToWords::convert(PHP_INT_MIN),
         );
     }
+
+    public function test_string_inputs_convert_without_float_precision_loss(): void
+    {
+        $this->assertSame('صفر', NumberToWords::convert('0'));
+        $this->assertSame('صفر', NumberToWords::convert('-0.00'));
+        $this->assertSame('چهل و دو', NumberToWords::convert('+42'));
+        $this->assertSame('سه ممیز صفر پنج', NumberToWords::convert('۳٫۰۵'));
+        $this->assertSame('صفر ممیز صفر پنج', NumberToWords::convert('۰.۰۵'));
+        $this->assertSame('یک هزار و دویست و سی و چهار', NumberToWords::convert('۱،۲۳۴'));
+        $this->assertSame(
+            'منفی یک کوادریلیون و دویست و سی و چهار تریلیون و پانصد و شصت و هفت میلیارد و هشتصد و نود میلیون و یکصد و بیست و سه هزار و چهارصد و پنجاه و شش ممیز هفتاد و هشت',
+            NumberToWords::convert('-1234567890123456.78'),
+        );
+        $this->assertSame(
+            'یک ممیز دویست و سی و چهار کوادریلیون و پانصد و شصت و هفت تریلیون و هشتصد و نود میلیارد و یکصد و بیست و سه میلیون و چهارصد و پنجاه و شش هزار و هفتصد و هشتاد و نه',
+            NumberToWords::convert('1.234567890123456789'),
+        );
+        $this->assertSame(
+            'نهصد و نود و نه کوینتیلیون',
+            NumberToWords::convert('999000000000000000000'),
+        );
+    }
+
+    public function test_string_invalid_format_throws(): void
+    {
+        foreach (['', 'abc', '12.3.4', '--5'] as $bad) {
+            try {
+                NumberToWords::convert($bad);
+                $this->fail("Expected FormatException for '{$bad}'.");
+            } catch (FormatException $e) {
+                $this->assertSame(ErrorCode::NUMBER_FORMATTER_INVALID, $e->errorCode());
+            }
+        }
+    }
+
+    public function test_string_beyond_quintillion_throws_out_of_range(): void
+    {
+        try {
+            NumberToWords::convert('1000000000000000000000');
+            $this->fail('Expected FormatException was not thrown.');
+        } catch (FormatException $e) {
+            $this->assertSame(ErrorCode::NUMBER_TO_WORDS_OUT_OF_RANGE, $e->errorCode());
+        }
+    }
 }

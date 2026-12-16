@@ -8,4 +8,12 @@ enum PhoneNumberType: string
 {
     case MOBILE   = 'mobile';
     case LANDLINE = 'landline';
+
+    public function persianName(): string
+    {
+        return match ($this) {
+            self::MOBILE   => 'موبایل',
+            self::LANDLINE => 'تلفن ثابت',
+        };
+    }
 }

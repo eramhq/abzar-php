@@ -113,6 +113,11 @@ final class PostalCode implements \JsonSerializable, \Stringable
         return $this->detail->postalCode;
     }
 
+    public function equals(self $other): bool
+    {
+        return $this->detail->postalCode === $other->detail->postalCode;
+    }
+
     public function zoneCode(): string
     {
         return $this->detail->zoneCode;

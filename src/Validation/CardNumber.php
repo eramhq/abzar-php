@@ -128,6 +128,11 @@ final class CardNumber implements \JsonSerializable, \Stringable
         return $this->detail->value;
     }
 
+    public function equals(self $other): bool
+    {
+        return $this->detail->value === $other->detail->value;
+    }
+
     /**
      * PCI-style masked form: first 6 + last 4 shown, middle 6 replaced with
      * {@code *}, grouped in 4s (e.g. {@code 6037 99** **** 7893}).

@@ -451,4 +451,74 @@ final class AmountTest extends TestCase
             $max->toWords(),
         );
     }
+
+    public function test_zero_factory(): void
+    {
+        $z = Amount::zero();
+        $this->assertSame(0, $z->inRials());
+        $this->assertTrue($z->isZero());
+    }
+
+    public function test_sum_min_and_max(): void
+    {
+        $this->assertTrue(Amount::sum()->isZero());
+
+        $a = Amount::fromToman(100);
+        $b = Amount::fromToman(250);
+        $c = Amount::fromToman(50);
+
+        $this->assertSame(4_000, Amount::sum($a, $b, $c)->inRials());
+        $this->assertSame(500, Amount::min($a, $b, $c)->inRials());
+        $this->assertSame(2_500, Amount::max($a, $b, $c)->inRials());
+        $this->assertSame(1_000, Amount::min($a)->inRials());
+        $this->assertSame(1_000, Amount::max($a)->inRials());
+    }
+
+    public function test_sum_overflow_throws(): void
+    {
+        try {
+            Amount::sum(Amount::fromRials(PHP_INT_MAX), Amount::fromRials(1));
+            $this->fail('Expected MoneyException');
+        } catch (MoneyException $e) {
+            $this->assertSame(ErrorCode::AMOUNT_OVERFLOW, $e->errorCode());
+        }
+    }
+
+    public function test_allocate_splits_proportionally_without_losing_rials(): void
+    {
+        $parts = Amount::fromRials(100)->allocate([1, 1, 1]);
+        $this->assertSame([34, 33, 33], array_map(static fn (Amount $a): int => $a->inRials(), $parts));
+        $this->assertTrue(Amount::sum(...$parts)->equals(Amount::fromRials(100)));
+
+        $weighted = Amount::fromRials(1_000)->allocate([70, 30]);
+        $this->assertSame([700, 300], array_map(static fn (Amount $a): int => $a->inRials(), $weighted));
+
+        // Zero-weight buckets never receive remainder rials.
+        $withZero = Amount::fromRials(100)->allocate([0, 1, 1, 1]);
+        $this->assertSame([0, 34, 33, 33], array_map(static fn (Amount $a): int => $a->inRials(), $withZero));
+
+        // Large amounts near PHP_INT_MAX allocate without intermediate overflow.
+        $huge      = Amount::fromRials(PHP_INT_MAX);
+        $hugeParts = $huge->allocate([2, 1]);
+        $this->assertTrue(Amount::sum(...$hugeParts)->equals($huge));
+    }
+
+    public function test_allocate_rejects_invalid_ratios(): void
+    {
+        foreach ([[], [0, 0], [1, -1]] as $badRatios) {
+            try {
+                Amount::fromRials(100)->allocate($badRatios);
+                $this->fail('Expected MoneyException');
+            } catch (MoneyException $e) {
+                $this->assertSame(ErrorCode::AMOUNT_INVALID_RATIO, $e->errorCode());
+            }
+        }
+
+        try {
+            Amount::fromRials(100)->allocate([PHP_INT_MAX, 1]);
+            $this->fail('Expected MoneyException on ratio sum overflow');
+        } catch (MoneyException $e) {
+            $this->assertSame(ErrorCode::AMOUNT_OVERFLOW, $e->errorCode());
+        }
+    }
 }
