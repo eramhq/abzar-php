@@ -36,6 +36,7 @@ LegalId::validate('103-8028-4790')->isValid(); // true — dashes and spaces str
 LegalId::validate('10380284792')->isValid();   // false — bad check digit
 
 $legal = LegalId::tryFrom('10380284790');         // LegalId or null
+$found = LegalId::extractAll('شرکت ۱۰۳۸۰۲۸۴۷۹۰'); // list<LegalId>
 ```
 
 ## Rules
@@ -60,9 +61,10 @@ There are no lookups, so `LegalId` never returns a warning.
 
 ```php
 $legal = LegalId::from('10380284790');
-$legal->value();     // '10380284790'
-(string) $legal;     // '10380284790'
-json_encode($legal); // {"value":"10380284790"}
+$legal->value();                              // '10380284790'
+$legal->equals(LegalId::from('۱۰۳۸۰۲۸۴۷۹۰')); // true
+(string) $legal;                              // '10380284790'
+json_encode($legal);                          // {"value":"10380284790"}
 ```
 
 ## Fixtures

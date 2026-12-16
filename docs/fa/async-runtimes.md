@@ -25,6 +25,18 @@ invalid
 02188887777
 ```
 
+## کش‌های ایستا در سطح پردازه
+
+ابزار فقط داده‌های تغییرناپذیر مشتق از سورس را در متغیرهای `static` درون‌تابعی نگه می‌دارد و هرگز داده درخواست یا کاربر را کش نمی‌کند:
+
+- `DataSources::load()` — جدول‌های lookup همراه کتابخانه (`NationalIdCityCodes`، `CardBanks`، `IbanBanks`، `PhoneOperators`، `PhoneAreaCodes`، `PlateCodes`، `PlateLetters`).
+- `WordsToNumber::lookup()` — واژه‌نامه ایستا برای حروف عدد فارسی.
+- `KeyboardFixer::faToEn()` — نگاشت معکوس چیدمان ISIRI 9147.
+- `Slug::defaultNormalizer()` — نمونه پیش‌فرض `CharNormalizer`.
+- `PersianLookup::fromPersian()` / `normalizeInput()` — نمایه lookup هر enum (`Bank`، `Operator`، `Province`) و نمونه پیش‌فرض `CharNormalizer`.
+- `PlateNumber::normalizeLetter()` — نمونه پیش‌فرض `CharNormalizer` برای یکسان‌سازی `ي` و `ك` در حروف پلاک.
+- `Currency::parse()` — نمونه پیش‌فرض `CharNormalizer` برای نرمال‌سازی برچسب واحد پول.
+
 ## محدودیت‌های اجرا
 
 در کارهای معمول و پشت سر هم Octane یا RoadRunner، پیاده‌سازی فعلی به reset hook مخصوص ابزار نیاز ندارد. normalizer با تنظیمات دلخواه را صریح بسازید یا پاس دهید. `CharNormalizer` از نوع `final` است و نمی‌توان از آن ارث برد.

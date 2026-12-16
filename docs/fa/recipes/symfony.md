@@ -96,6 +96,51 @@ $card = \Eram\Abzar\Validation\CardNumber::tryFrom($dto->card);
 // $card?->bank(), $card?->bin(), $card?->bankEnum() etc.
 ```
 
+## نوع سفارشی Doctrine DBAL برای `Amount`
+
+ستون `BIGINT` ریال را در پایگاه‌داده ذخیره کنید و در entityها به‌صورت `Eram\Abzar\Money\Amount` بخوانید:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Doctrine\Type;
+
+use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Types\Type;
+use Eram\Abzar\Money\Amount;
+
+final class RialAmountType extends Type
+{
+    public const NAME = 'rial_amount';
+
+    public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
+    {
+        return $platform->getBigIntTypeDeclarationSQL($column);
+    }
+
+    public function convertToPHPValue(mixed $value, AbstractPlatform $platform): ?Amount
+    {
+        return $value === null ? null : Amount::fromRials((int) $value);
+    }
+
+    public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): ?int
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return $value instanceof Amount ? $value->inRials() : Amount::fromRials((int) $value)->inRials();
+    }
+
+    public function getName(): string
+    {
+        return self::NAME;
+    }
+}
+```
+
 ## خروجی و محدودیت‌ها
 
 برای `new CustomerDto('1234567890')`، سرویس validation روی property به نام `nationalId` این violation را می‌دهد:

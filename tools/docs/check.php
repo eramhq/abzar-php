@@ -133,7 +133,26 @@ foreach (['en', 'fa'] as $locale) {
     }
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $file) {
         if ($file instanceof SplFileInfo && $file->isFile() && $file->getExtension() === 'md') {
-            $files[$file->getPathname()] = true;
+            $pathname = $file->getPathname();
+            $files[$pathname] = true;
+            $rel = substr($pathname, strlen($dir) + 1);
+            if ($rel !== 'README.md') {
+                $id = substr($rel, 0, -3);
+                if (!isset($pages[$id])) {
+                    $fail("docs/{$locale}/{$rel}: orphan page not listed in navigation.json");
+                }
+            }
+        }
+    }
+}
+foreach (array_keys($pages) as $id) {
+    $enPath = $root . "/docs/en/{$id}.md";
+    $faPath = $root . "/docs/fa/{$id}.md";
+    if (is_file($enPath) && is_file($faPath)) {
+        $enH2 = preg_match_all('/^##\s+\S/m', $withoutFences($body((string) file_get_contents($enPath))));
+        $faH2 = preg_match_all('/^##\s+\S/m', $withoutFences($body((string) file_get_contents($faPath))));
+        if ($enH2 !== $faH2) {
+            $fail("docs/fa/{$id}.md: H2 section count ({$faH2}) does not match English ({$enH2})");
         }
     }
 }

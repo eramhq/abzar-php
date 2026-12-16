@@ -16,6 +16,7 @@ use Eram\Abzar\Format\{NumberFormatter, NumberToWords, OrdinalNumber, TimeAgo};
 echo NumberFormatter::withSeparators('۱۲۳۴٫۵۰'), "\n";
 echo NumberToWords::convert(1234), "\n";
 echo NumberToWords::convert(3.25), "\n";
+echo NumberToWords::convert('۳٫۰۵'), "\n";
 echo OrdinalNumber::toWord(3), "\n";
 echo OrdinalNumber::toShort(43), "\n";
 echo TimeAgo::format(1_700_000_000, now: 1_700_000_300), "\n";
@@ -25,6 +26,7 @@ echo TimeAgo::format(1_700_000_000, now: 1_700_000_300), "\n";
 1,234.50
 یک هزار و دویست و سی و چهار
 سه ممیز بیست و پنج
+سه ممیز صفر پنج
 سوم
 ۴۳ام
 ۵ دقیقه پیش
@@ -34,7 +36,7 @@ echo TimeAgo::format(1_700_000_000, now: 1_700_000_300), "\n";
 
 `NumberFormatter::withSeparators()` ورودی `int|float|string` می‌گیرد. ارقام فارسی و عربی، جداکننده هزارگان و `٫` را یکسان می‌کند و string با ارقام انگلیسی برمی‌گرداند. عدد اعشاری ساده پذیرفته می‌شود، اما نماد علمی یا پسوند واحد پول نه. جای جداکننده‌ها بررسی نمی‌شود و فقط حذف می‌شوند. decimal string صفرهای آخر را حفظ می‌کند؛ float ممکن است از قبل دقت خود را از دست داده باشد یا به شکل علمی تبدیل به string شود.
 
-`NumberToWords::convert()` ورودی `int|float` می‌گیرد، نه string با ارقام فارسی. float حداکثر با ده رقم اعشار نمایش داده می‌شود؛ بررسی دقت و محدوده ممکن است `FormatException` ایجاد کند. این متد ابزار محاسبات اعشاری با دقت نامحدود یا روش ذخیره بدون افت دقت نیست. برای جهت برعکس [حروف به عدد](words-to-number.md) را ببینید.
+`NumberToWords::convert()` ورودی `int|float|string` می‌گیرد. مقادیر `float` حداکثر تا ده رقم اعشار تبدیل شده و از نظر افت دقت IEEE-754 بررسی می‌شوند؛ برای اعداد اعشاری با دقت دقیق یا اعداد صحیح تا ۹۹۹ کوینتیلیون، مقدار را به‌صورت رشته (ارقام انگلیسی، فارسی یا عربی، جداکننده اختیاری و `٫`) ارسال کنید. ورودی خارج از محدوده، نامتناهی یا نامعتبر `FormatException` پرتاب می‌کند. برای جهت برعکس [حروف به عدد](words-to-number.md) را ببینید.
 
 ## عدد ترتیبی و زمان
 

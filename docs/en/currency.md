@@ -21,6 +21,7 @@ echo $price->toWords(), "\n";
 echo $price->inToman(), "\n";
 echo $price->times(2)->inRials(), "\n";
 echo Currency::format($price, Unit::RIAL), "\n";
+echo Currency::parse('۱،۲۳۴.۵ تومان')->inRials(), "\n";
 ```
 
 ```text
@@ -29,6 +30,7 @@ echo Currency::format($price, Unit::RIAL), "\n";
 1234
 24690
 ۱۲،۳۴۵ ریال
+12345
 ```
 
 ## More examples
@@ -46,6 +48,10 @@ Currency::convert(1234, Unit::TOMAN, Unit::RIAL);      // 12340
 // An Amount is rendered in the requested unit; sub-toman rials are kept.
 Currency::format(Amount::fromRials(12_345));           // '۱،۲۳۴.۵ تومان'
 Currency::format(Amount::fromToman(50_000), Unit::RIAL); // '۵۰۰،۰۰۰ ریال'
+
+// Parse formatted or user-typed strings back into an Amount.
+Currency::parse('۱۲۰،۰۰۰ تومان')->inRials();          // 1200000
+Currency::parse('۱۲۰،۰۰۰', Unit::RIAL)->inRials();    // 120000
 ```
 
 ## Options
@@ -103,8 +109,11 @@ It covers the whole `int` range and never throws. The number words come from `Nu
 
 | Method | Returns | Notes |
 |---|---|---|
+| `zero()` | `Amount` | Zero-rial amount (`Amount::fromRials(0)`). |
 | `fromRials(int $rials)` | `Amount` | Throws `AMOUNT_NEGATIVE` on negative input. |
 | `fromToman(int $toman)` | `Amount` | Throws `AMOUNT_NEGATIVE` on negative, `AMOUNT_OVERFLOW` past `PHP_INT_MAX / 10`. |
+| `sum(Amount ...$amounts)` | `Amount` | Sums zero or more amounts (`Amount::zero()` when empty). Throws `AMOUNT_OVERFLOW` on overflow. |
+| `min(Amount $first, Amount ...$rest)` / `max(...)` | `Amount` | Returns the smallest or largest amount. |
 | `inRials()` | `int` | |
 | `inToman()` | `int` | Truncates when rials are not a multiple of 10. |
 | `isZero()` | `bool` | |
@@ -116,6 +125,7 @@ It covers the whole `int` range and never throws. The number words come from `Nu
 | `subtract(Amount)` | `Amount` | Throws `AMOUNT_NEGATIVE` when the result would be negative. |
 | `times(int $qty)` | `Amount` | Throws `AMOUNT_NEGATIVE` on negative qty, `AMOUNT_OVERFLOW` when the product exceeds `PHP_INT_MAX`. `times(0)` yields zero. |
 | `percentOf(int\|float $pct, int $mode = PHP_ROUND_HALF_EVEN)` | `Amount` | Banker's rounding by default. Throws `AMOUNT_NEGATIVE` on negative pct, `AMOUNT_OVERFLOW` on `NAN` / `INF` / overflow. |
+| `allocate(list<int> $ratios)` | `non-empty-list<Amount>` | Proportional split without losing rials to rounding (`[1, 1, 1]` on 100 rials → `[34, 33, 33]`). Throws `AMOUNT_INVALID_RATIO` on empty / negative / zero-sum ratios. |
 | `toWords(Unit $unit = Unit::TOMAN)` | `string` | Persian words with the unit; a sub-toman remainder is added as `… و N ریال`. |
 | `jsonSerialize()` | `array{rials: int}` | `json_encode($amount)` → `{"rials": …}`. |
 

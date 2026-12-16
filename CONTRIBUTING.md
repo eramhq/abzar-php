@@ -12,7 +12,11 @@ Abzar is a small, tightly scoped library of Persian-language utilities. Bug repo
 ```bash
 composer install
 composer test              # phpunit
-composer phpstan           # phpstan level 8
+composer phpstan           # phpstan level 9
+composer cs-check          # php-cs-fixer dry-run
+composer docs:check        # navigation, metadata and link checks
+composer docs:examples     # PHP snippet lint and runnable examples
+composer mutate            # infection mutation testing (requires xdebug/pcov)
 ```
 
 All PRs must be clean against the bundled PHPStan configuration and pass on the PHP 8.1–8.5 matrix in CI.
@@ -50,7 +54,7 @@ The BIN / city / operator / plate tables in `src/Data/` (loaded through `Eram\Ab
 ## PR checklist
 
 - [ ] `composer test` passes on PHP 8.1+
-- [ ] `composer phpstan` passes at level 8
+- [ ] `composer phpstan` passes at level 9
 - [ ] New public API has tests
 - [ ] Both locale guides and navigation updated; `composer docs:check` and `composer docs:examples` pass
 - [ ] Attribution headers on data tables are intact

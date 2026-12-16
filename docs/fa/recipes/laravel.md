@@ -61,7 +61,11 @@ public function rules(): array
 {
     return [
         'iban' => ['bail', 'required', 'string', function (string $attr, mixed $value, \Closure $fail): void {
-            $result = \Eram\Abzar\Validation\Iban::validate((string) $value);
+            if (!is_string($value)) {
+                $fail('شماره شبا باید رشته باشد.');
+                return;
+            }
+            $result = \Eram\Abzar\Validation\Iban::validate($value);
             if (!$result->isValid()) {
                 $fail(implode('؛ ', $result->errors()));
             }
@@ -104,6 +108,40 @@ public function after(): array
             $this->merge(['_card' => $card]); // access via $card->bank(), $card->bin()
         }
     }];
+}
+```
+
+## Cast سفارشی Eloquent
+
+برای ذخیره `Amount` به‌صورت ستون عدد صحیح ریال در پایگاه‌داده و بازیابی آن به‌عنوان شیء مقدار، یک کلاس cast سبک در برنامه خود بسازید:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Casts;
+
+use Eram\Abzar\Money\Amount;
+use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Database\Eloquent\Model;
+
+/** @implements CastsAttributes<Amount, Amount|int> */
+final class RialAmountCast implements CastsAttributes
+{
+    public function get(Model $model, string $key, mixed $value, array $attributes): ?Amount
+    {
+        return $value === null ? null : Amount::fromRials((int) $value);
+    }
+
+    public function set(Model $model, string $key, mixed $value, array $attributes): ?int
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return $value instanceof Amount ? $value->inRials() : Amount::fromRials((int) $value)->inRials();
+    }
 }
 ```
 

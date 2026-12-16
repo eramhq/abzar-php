@@ -25,6 +25,18 @@ invalid
 02188887777
 ```
 
+## Process-wide static caches
+
+Abzar holds only immutable, source-derived caches in function-scoped `static` variables — never user or request data:
+
+- `DataSources::load()` — lazy-loaded bundled lookup tables (`NationalIdCityCodes`, `CardBanks`, `IbanBanks`, `PhoneOperators`, `PhoneAreaCodes`, `PlateCodes`, `PlateLetters`).
+- `WordsToNumber::lookup()` — static Persian number-word dictionary.
+- `KeyboardFixer::faToEn()` — reversed ISIRI 9147 layout map.
+- `Slug::defaultNormalizer()` — default `CharNormalizer` instance.
+- `PersianLookup::fromPersian()` / `normalizeInput()` — per-enum lookup index (`Bank`, `Operator`, `Province`) and shared default `CharNormalizer`.
+- `PlateNumber::normalizeLetter()` — default `CharNormalizer` for folding Arabic `ي`/`ك` plate letters.
+- `Currency::parse()` — default `CharNormalizer` for normalizing input currency labels.
+
 ## Integration limits
 
 For ordinary sequential jobs in Octane or RoadRunner, the current implementation needs no Abzar-specific reset hook. Create or pass configured normalizers explicitly. `CharNormalizer` is final and cannot be subclassed.

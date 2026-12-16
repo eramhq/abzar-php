@@ -36,7 +36,7 @@ NULL
 | `from($input)` | value object تغییرناپذیر | `ValidationException` |
 | `tryFrom($input)` | value object | `null` |
 
-در `BillId` امضا متفاوت است: `validate($billId)` یک فیلد را بررسی می‌کند، ولی `from($billId, $paymentId)`، `tryFrom($billId, $paymentId)` و `validatePair()` هر دو شناسه را لازم دارند.
+`BillId` هم تک‌فیلدی (`validate($billId)`، `from($billId)`، `tryFrom($billId)`) و هم دوتایی (`validatePair($billId, $paymentId)`، `from($billId, $paymentId)`، `tryFrom($billId, $paymentId)`) کار می‌کند. همه value objectهای اعتبارسنجی متد `equals(self $other)` را برای مقایسه مقدار استاندارد پیاده‌سازی می‌کنند.
 
 هشدار یعنی lookup اطلاعاتی پیدا نکرده است. هشدار مانع ساخت object یا استخراج از متن نمی‌شود. `isStrictlyValid()` معتبر بودن و نداشتن هشدار را بررسی می‌کند؛ باز هم استعلام رسمی نیست. برای حرف ناشناخته پلاک، نوع `PlateType::OTHER` برمی‌گردد؛ بقیه lookupهای ناموفق معمولا `null` هستند.
 
@@ -53,6 +53,6 @@ NULL
 
 یک مقدار معتبر ممکن است به کسی اختصاص داده نشده باشد، غیرفعال باشد یا متعلق به شخص دیگری باشد. OTP، تایید هویت، مالکیت و وضعیت پرداخت به سرویس جداگانه نیاز دارند. پیش‌شماره موبایل بعد از ترابرد لزوما اپراتور فعلی را نشان نمی‌دهد. شهر صدور کد ملی هم آدرس فعلی فرد نیست.
 
-خروجی `fake()` داده آزمایشی با ساختار معتبر است، اما ممکن است با یک شناسه واقعی یکسان باشد. `extractAll()` فقط در NationalId، CardNumber، Iban، PhoneNumber، PostalCode و PlateNumber وجود دارد. عددی که از متن استخراج می‌شود لزوما همان مفهوم مورد نظر شما را ندارد.
+خروجی `fake()` داده آزمایشی با ساختار معتبر است، اما ممکن است با یک شناسه واقعی یکسان باشد. `extractAll()` در `NationalId`، `LegalId`، `CardNumber`، `Iban`، `PhoneNumber`، `PostalCode` و `PlateNumber` وجود دارد. عددی که از متن استخراج می‌شود لزوما همان مفهوم مورد نظر شما را ندارد.
 
 مطالب مرتبط: [خطاها و هشدارها](error-handling.md)، [کدهای خطا](error-codes.md)، [فریم‌ورک‌ها](framework-integration.md).
