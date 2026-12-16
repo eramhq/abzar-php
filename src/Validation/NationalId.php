@@ -106,7 +106,7 @@ final class NationalId implements \JsonSerializable, \Stringable
     }
 
     /**
-     * Generate a Luhn-valid Iranian national ID for fixtures or tests.
+     * Generate a mod-11 valid Iranian national ID for fixtures or tests.
      *
      * Pass {@code $cityCode} to pin the 3-digit prefix to a specific city; the
      * remaining 7 digits are random. Named {@code fake} (not {@code generate})

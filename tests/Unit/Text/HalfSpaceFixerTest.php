@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Eram\Abzar\Tests\Unit\Text;
 
 use Eram\Abzar\Text\HalfSpaceFixer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class HalfSpaceFixerTest extends TestCase
@@ -75,10 +76,26 @@ final class HalfSpaceFixerTest extends TestCase
         yield 'colon'         => ['درخت ها: بلند', "درخت\u{200C}ها: بلند"];
     }
 
-    /**
-     * @dataProvider suffixBeforeClosingMark
-     */
+    #[DataProvider('suffixBeforeClosingMark')]
     public function test_suffix_before_closing_mark(string $input, string $expected): void
+    {
+        $this->assertSame($expected, HalfSpaceFixer::fix($input));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function prefixAfterOpeningMark(): iterable
+    {
+        yield 'parenthesis' => ['(می روم)', "(می\u{200C}روم)"];
+        yield 'bracket'     => ['[نمی دانم]', "[نمی\u{200C}دانم]"];
+        yield 'guillemet'   => ['«می آیند»', "«می\u{200C}آیند»"];
+        yield 'colon'       => ['گفت: می روم', "گفت: می\u{200C}روم"];
+        yield 'comma'       => ['رفتم،می آیم', "رفتم،می\u{200C}آیم"];
+    }
+
+    #[DataProvider('prefixAfterOpeningMark')]
+    public function test_prefix_after_opening_mark(string $input, string $expected): void
     {
         $this->assertSame($expected, HalfSpaceFixer::fix($input));
     }

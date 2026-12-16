@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Eram\Abzar\Tests\Unit\Docs;
 
 use Eram\Abzar\Validation\ErrorCode;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -14,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ErrorCodeDocsTest extends TestCase
 {
-    /** @dataProvider locales */
+    #[DataProvider('locales')]
     public function test_every_case_has_a_row_with_its_message(string $locale): void
     {
         $path = __DIR__ . '/../../../docs/' . $locale . '/error-codes.md';

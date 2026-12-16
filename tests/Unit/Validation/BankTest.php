@@ -60,4 +60,10 @@ final class BankTest extends TestCase
         // License revoked and merged into Bank Melli on 2025-10-23.
         self::assertTrue(Bank::AYANDEH->isDefunct());
     }
+
+    public function test_from_persian_accepts_arabic_yeh_and_kaf(): void
+    {
+        self::assertSame(Bank::MELLI, Bank::fromPersian('بانك ملي ايران'));
+        self::assertSame(Bank::MARKAZI, Bank::fromPersian('بانك مركزي ايران'));
+    }
 }

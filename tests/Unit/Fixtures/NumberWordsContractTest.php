@@ -7,6 +7,7 @@ namespace Eram\Abzar\Tests\Unit\Fixtures;
 use Eram\Abzar\Format\NumberToWords;
 use Eram\Abzar\Format\OrdinalNumber;
 use Eram\Abzar\Format\WordsToNumber;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * NumberToWords.spec.ts, addOrdinalSuffix.spec.ts and wordsToNumber.spec.ts.
@@ -24,9 +25,7 @@ use Eram\Abzar\Format\WordsToNumber;
  */
 final class NumberWordsContractTest extends PersianToolsFixtureTestCase
 {
-    /**
-     * @dataProvider numberToWordsVectors
-     */
+    #[DataProvider('numberToWordsVectors')]
     public function test_number_to_words_parity(int $n, string $upstream): void
     {
         self::assertSame($upstream, NumberToWords::convert($n));
@@ -50,9 +49,8 @@ final class NumberWordsContractTest extends PersianToolsFixtureTestCase
     /**
      * Every cardinal upstream writes, including the spellings abzar doesn't
      * emit itself, parses back to the same number.
-     *
-     * @dataProvider upstreamCardinals
      */
+    #[DataProvider('upstreamCardinals')]
     public function test_words_to_number_reads_upstream_spelling(int $n, string $upstream): void
     {
         self::assertSame($n, WordsToNumber::parse($upstream));
@@ -67,9 +65,7 @@ final class NumberWordsContractTest extends PersianToolsFixtureTestCase
         yield 'NumberToWords.spec.ts:22' => [9_006_199_254_740_992, 'نه کوآدریلیون و شش تریلیون و صد و نود و نه میلیارد و دویست و پنجاه و چهار میلیون و هفت صد و چهل هزار و نه صد و نود و دو'];
     }
 
-    /**
-     * @dataProvider ordinalVectors
-     */
+    #[DataProvider('ordinalVectors')]
     public function test_ordinal_parity(int $n, string $upstream): void
     {
         self::assertSame($upstream, OrdinalNumber::toWord($n));
@@ -82,9 +78,7 @@ final class NumberWordsContractTest extends PersianToolsFixtureTestCase
         yield 'NumberToWords.spec.ts:18' => [45, 'چهل و پنجم'];
     }
 
-    /**
-     * @dataProvider addOrdinalSuffixVectors
-     */
+    #[DataProvider('addOrdinalSuffixVectors')]
     public function test_add_ordinal_suffix_parity(string $word, string $upstream): void
     {
         self::assertSame($upstream, OrdinalNumber::addSuffix($word));
@@ -97,9 +91,7 @@ final class NumberWordsContractTest extends PersianToolsFixtureTestCase
         yield 'addOrdinalSuffix.spec.ts:7' => ['چهل و پنج', 'چهل و پنجم'];
     }
 
-    /**
-     * @dataProvider wordsToNumberVectors
-     */
+    #[DataProvider('wordsToNumberVectors')]
     public function test_words_to_number_parity(string $words, int $upstream): void
     {
         self::assertSame($upstream, WordsToNumber::parse($words));
@@ -128,9 +120,8 @@ final class NumberWordsContractTest extends PersianToolsFixtureTestCase
      * wordsToNumber.spec.ts:106-137 iterate the UNITS / TEN / MAGNITUDE maps
      * from upstream src/modules/wordsToNumber/constants.ts (lines 4-62 at the
      * pinned SHA), which isn't vendored; the entries are copied here.
-     *
-     * @dataProvider wordsToNumberTables
      */
+    #[DataProvider('wordsToNumberTables')]
     public function test_words_to_number_tables(string $word, int $upstream): void
     {
         self::assertSame($upstream, WordsToNumber::parse($word));
@@ -162,9 +153,7 @@ final class NumberWordsContractTest extends PersianToolsFixtureTestCase
         }
     }
 
-    /**
-     * @dataProvider divergences
-     */
+    #[DataProvider('divergences')]
     public function test_divergence(string $api, int|string $input, mixed $upstream, mixed $abzar, string $reason): void
     {
         self::assertDivergence($upstream, $abzar, self::abzar($api, $input), $reason);

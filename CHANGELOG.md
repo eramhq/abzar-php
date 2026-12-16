@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is l
 
 ## [Unreleased]
 
+### Fixed
+
+- `NumberToWords::convert()` now handles `PHP_INT_MIN` without float overflow and raises `NUMBER_TO_WORDS.OUT_OF_RANGE` for `NAN` (instead of `PRECISION_LOSS` / PHP 8.5 string-coercion warning).
+- `PhoneNumber::fake()` now rejects mobile `$operatorPrefix` values that do not start with `9` (e.g. `'123'`).
+- `HalfSpaceFixer::fix()` now binds `می` / `نمی` prefixes immediately after opening brackets, quotes, or punctuation (e.g. `(می روم)` → `(می‌روم)`), matching its closing-mark suffix handling.
+- `CharNormalizer` with `stripBidiMarks: true` now also strips Unicode bidi isolates (`U+2066`–`U+2069`), Arabic Letter Mark (`U+061C`), and soft hyphen (`U+00AD`), matching validator input cleaning.
+- `Bank::fromPersian()` and `Operator::fromPersian()` now tolerate Arabic `ي` / `ك` inputs, matching `Province::fromPersian()`.
+
+### Changed
+
+- Raised PHPStan static analysis to level 9 and included `tools/docs/` in both PHPStan and PHP-CS-Fixer.
+- Migrated all PHPUnit data providers from `@dataProvider` docblocks to `#[DataProvider]` attributes and added direct unit tests for `Exception\*`, `BillType`, and `PersianCollator` (including Persian-specific letter order and missing-`intl` guard).
+- Grouped Dependabot dev-dependency and GitHub Actions updates, enabled `ext-intl` in the mutation-testing CI job, added Composer caching across all CI jobs, synced `composer.json` `archive.exclude` with `.gitattributes`, and hardened `release.yml`.
+
 ## [0.8.1] — 2026-10-08
 
 Documentation release for the shared Eram website. The PHP implementation is unchanged from `0.8.0-beta`; no application migration is required. This release has no prerelease suffix, while the API remains pre-1.0 and minor releases may still introduce breaking changes. See [UPGRADE.md](UPGRADE.md).

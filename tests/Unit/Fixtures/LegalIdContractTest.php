@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Eram\Abzar\Tests\Unit\Fixtures;
 
 use Eram\Abzar\Validation\LegalId;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * verifyIranianLegalId.spec.ts ↔ {@see LegalId::validate()}. Every vector
@@ -13,9 +14,7 @@ use Eram\Abzar\Validation\LegalId;
  */
 final class LegalIdContractTest extends PersianToolsFixtureTestCase
 {
-    /**
-     * @dataProvider vectors
-     */
+    #[DataProvider('vectors')]
     public function test_legal_id_parity(string $id, bool $upstreamValid): void
     {
         self::assertSame($upstreamValid, LegalId::validate($id)->isValid());

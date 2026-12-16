@@ -9,8 +9,14 @@ if (!is_file($root . '/vendor/autoload.php')) {
 }
 $files = [$root . '/README.md', $root . '/README.fa.md'];
 foreach (['en', 'fa'] as $locale) {
-    array_push($files, ...glob($root . '/docs/' . $locale . '/*.md'));
-    array_push($files, ...glob($root . '/docs/' . $locale . '/recipes/*.md'));
+    $pages = glob($root . '/docs/' . $locale . '/*.md');
+    if ($pages !== false) {
+        array_push($files, ...$pages);
+    }
+    $recipes = glob($root . '/docs/' . $locale . '/recipes/*.md');
+    if ($recipes !== false) {
+        array_push($files, ...$recipes);
+    }
 }
 $checked = 0;
 $linted = 0;
@@ -79,7 +85,7 @@ foreach ($files as $file) {
             $stderr = (string) file_get_contents($stderrFile);
             $checked++;
             if ($code !== 0 || $stderr !== '' || str_replace("\r\n", "\n", $stdout) !== $example[2]) {
-                $errors[] = $label . "\nExpected: " . $example[2] . "Actual: " . $stdout . $stderr;
+                $errors[] = $label . "\nExpected: " . $example[2] . 'Actual: ' . $stdout . $stderr;
             }
         } finally {
             foreach ([$script, $stdoutFile, $stderrFile] as $temporary) {

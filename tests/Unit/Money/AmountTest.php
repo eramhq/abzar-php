@@ -9,6 +9,7 @@ use Eram\Abzar\Format\NumberToWords;
 use Eram\Abzar\Money\Amount;
 use Eram\Abzar\Money\Unit;
 use Eram\Abzar\Validation\ErrorCode;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class AmountTest extends TestCase
@@ -428,9 +429,7 @@ final class AmountTest extends TestCase
         yield 'exact toman'           => [10, Unit::TOMAN, 'یک تومان'];
     }
 
-    /**
-     * @dataProvider inWords
-     */
+    #[DataProvider('inWords')]
     public function test_to_words(int $rials, Unit $unit, string $expected): void
     {
         $this->assertSame($expected, Amount::fromRials($rials)->toWords($unit));

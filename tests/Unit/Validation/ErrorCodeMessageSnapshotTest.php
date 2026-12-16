@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Eram\Abzar\Tests\Unit\Validation;
 
 use Eram\Abzar\Validation\ErrorCode;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -84,9 +85,7 @@ final class ErrorCodeMessageSnapshotTest extends TestCase
         yield 'env missing ext-intl'      => [ErrorCode::ENV_MISSING_EXT_INTL,          'این قابلیت به افزونهٔ ext-intl نیاز دارد'];
     }
 
-    /**
-     * @dataProvider snapshots
-     */
+    #[DataProvider('snapshots')]
     public function test_message(ErrorCode $code, string $expected): void
     {
         self::assertSame($expected, $code->message());

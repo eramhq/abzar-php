@@ -10,6 +10,7 @@ use Eram\Abzar\Validation\ErrorCode;
 use Eram\Abzar\Validation\PlateNumber;
 use Eram\Abzar\Validation\PlateType;
 use Eram\Abzar\Validation\Province;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PlateNumberTest extends TestCase
@@ -197,9 +198,7 @@ final class PlateNumberTest extends TestCase
         yield '98 ilam'        => ['98', 'ایلام'];
     }
 
-    /**
-     * @dataProvider cityCodeProvinces
-     */
+    #[DataProvider('cityCodeProvinces')]
     public function test_city_code_resolves_to_province(string $code, string $province): void
     {
         $result = PlateNumber::validate('12ب345-' . $code);
@@ -244,9 +243,7 @@ final class PlateNumberTest extends TestCase
         yield 'S diplomatic'      => ['S', PlateType::DIPLOMATIC];
     }
 
-    /**
-     * @dataProvider letterTypes
-     */
+    #[DataProvider('letterTypes')]
     public function test_letter_resolves_to_type(string $letter, PlateType $type): void
     {
         $result = PlateNumber::validate('12' . $letter . '345-11');

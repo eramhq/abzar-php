@@ -8,6 +8,7 @@ use Eram\Abzar\Validation\BillId;
 use Eram\Abzar\Validation\BillType;
 use Eram\Abzar\Validation\Details\BillIdDetails;
 use Eram\Abzar\Validation\ErrorCode;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class BillIdTest extends TestCase
@@ -47,9 +48,8 @@ final class BillIdTest extends TestCase
 
     /**
      * Test vectors sourced from persian-tools/test/bill.spec.ts.
-     *
-     * @dataProvider upstreamValidPairs
      */
+    #[DataProvider('upstreamValidPairs')]
     public function test_upstream_valid_pairs_pass(string $billId, string $paymentId, BillType $type): void
     {
         $result = BillId::validatePair($billId, $paymentId);
@@ -69,9 +69,7 @@ final class BillIdTest extends TestCase
         yield 'water' => ['2050327604613', '1070189', BillType::WATER];
     }
 
-    /**
-     * @dataProvider upstreamInvalidPairs
-     */
+    #[DataProvider('upstreamInvalidPairs')]
     public function test_upstream_invalid_pairs_fail(string $billId, string $paymentId): void
     {
         $result = BillId::validatePair($billId, $paymentId);
@@ -206,9 +204,7 @@ final class BillIdTest extends TestCase
         yield 'trailing letter' => ['12070160x'];
     }
 
-    /**
-     * @dataProvider paymentIdWithStrayLetter
-     */
+    #[DataProvider('paymentIdWithStrayLetter')]
     public function test_payment_id_with_stray_letter_is_wrong_length(string $paymentId): void
     {
         $result = BillId::validatePair('1117753200140', $paymentId);

@@ -11,6 +11,7 @@ use Eram\Abzar\Validation\NationalId;
 use Eram\Abzar\Validation\Operator;
 use Eram\Abzar\Validation\PhoneNumber;
 use Eram\Abzar\Validation\Province;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Contract parity for the validators and lookups: national ID, card number,
@@ -27,17 +28,13 @@ final class PersianToolsContractTest extends PersianToolsFixtureTestCase
         self::assertFileExists(self::FIXTURES_DIR . '/LICENSE', 'Upstream MIT LICENSE must be vendored alongside fixtures.');
     }
 
-    /**
-     * @dataProvider validNationalIds
-     */
+    #[DataProvider('validNationalIds')]
     public function test_national_id_parity_valid(string $id): void
     {
         self::assertTrue(NationalId::validate($id)->isValid(), "persian-tools accepts $id");
     }
 
-    /**
-     * @dataProvider invalidNationalIds
-     */
+    #[DataProvider('invalidNationalIds')]
     public function test_national_id_parity_invalid(string $id): void
     {
         self::assertFalse(NationalId::validate($id)->isValid(), "persian-tools rejects $id");
@@ -67,17 +64,13 @@ final class PersianToolsContractTest extends PersianToolsFixtureTestCase
         yield 'all threes'        => ['3333333333'];
     }
 
-    /**
-     * @dataProvider validCardNumbers
-     */
+    #[DataProvider('validCardNumbers')]
     public function test_card_number_parity_valid(string $card): void
     {
         self::assertTrue(CardNumber::validate($card)->isValid(), "persian-tools accepts $card");
     }
 
-    /**
-     * @dataProvider invalidCardNumbers
-     */
+    #[DataProvider('invalidCardNumbers')]
     public function test_card_number_parity_invalid(string $card): void
     {
         self::assertFalse(CardNumber::validate($card)->isValid(), "persian-tools rejects $card");
@@ -103,17 +96,13 @@ final class PersianToolsContractTest extends PersianToolsFixtureTestCase
         yield 'sequential'        => ['1234567890123456'];
     }
 
-    /**
-     * @dataProvider validIbans
-     */
+    #[DataProvider('validIbans')]
     public function test_iban_parity_valid(string $iban): void
     {
         self::assertTrue(Iban::validate($iban)->isValid(), "persian-tools accepts $iban");
     }
 
-    /**
-     * @dataProvider invalidIbans
-     */
+    #[DataProvider('invalidIbans')]
     public function test_iban_parity_invalid(string $iban): void
     {
         self::assertFalse(Iban::validate($iban)->isValid(), "persian-tools rejects $iban");
@@ -145,17 +134,13 @@ final class PersianToolsContractTest extends PersianToolsFixtureTestCase
         self::assertSame('بانک پاسارگاد', Iban::from('IR550570022080013447370101')->bank());
     }
 
-    /**
-     * @dataProvider validPhoneNumbers
-     */
+    #[DataProvider('validPhoneNumbers')]
     public function test_phone_number_parity_valid(string $phone): void
     {
         self::assertTrue(PhoneNumber::validate($phone)->isValid(), "persian-tools accepts $phone");
     }
 
-    /**
-     * @dataProvider invalidPhoneNumbers
-     */
+    #[DataProvider('invalidPhoneNumbers')]
     public function test_phone_number_parity_invalid(string $phone): void
     {
         self::assertFalse(PhoneNumber::validate($phone)->isValid(), "persian-tools rejects $phone");
@@ -202,9 +187,7 @@ final class PersianToolsContractTest extends PersianToolsFixtureTestCase
         }
     }
 
-    /**
-     * @dataProvider provinceLookupVectors
-     */
+    #[DataProvider('provinceLookupVectors')]
     public function test_province_lookup_parity(string $input, Province $expected): void
     {
         self::assertSame($expected, Province::fromPersian($input));
@@ -221,17 +204,13 @@ final class PersianToolsContractTest extends PersianToolsFixtureTestCase
         yield 'Khorasan Razavi (Arabic yeh)' => ['خراسان رضوي', Province::KHORASAN_RAZAVI];
     }
 
-    /**
-     * @dataProvider billValidPairs
-     */
+    #[DataProvider('billValidPairs')]
     public function test_bill_id_parity_valid(string $billId, string $paymentId): void
     {
         self::assertTrue(BillId::validatePair($billId, $paymentId)->isValid(), "persian-tools accepts bill $billId/$paymentId");
     }
 
-    /**
-     * @dataProvider billInvalidPairs
-     */
+    #[DataProvider('billInvalidPairs')]
     public function test_bill_id_parity_invalid(string $billId, string $paymentId): void
     {
         self::assertFalse(BillId::validatePair($billId, $paymentId)->isValid(), "persian-tools rejects bill $billId/$paymentId");

@@ -63,7 +63,7 @@ jobs:
         run: vendor/bin/phpunit --testsuite=unit
 
       - name: Run PHPStan static analysis
-        run: vendor/bin/phpstan analyse --no-progress
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
 
   cs:
     name: Code style
@@ -74,10 +74,21 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.1'
           extensions: mbstring, dom, xml
           coverage: none
           tools: composer:v2
+
+      - name: Get composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache composer dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-8.1-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-8.1-
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
@@ -99,6 +110,17 @@ jobs:
           extensions: mbstring, dom, xml
           coverage: none
           tools: composer:v2
+
+      - name: Get composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache composer dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-8.2-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-8.2-
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
@@ -124,9 +146,20 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: mbstring, dom, xml
+          extensions: mbstring, dom, xml, intl
           coverage: xdebug
           tools: composer:v2
+
+      - name: Get composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache composer dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-8.2-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-8.2-
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Eram\Abzar\Tests\Unit\Format;
 
 use Eram\Abzar\Format\NumberFormatter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class NumberFormatterTest extends TestCase
@@ -94,9 +95,7 @@ class NumberFormatterTest extends TestCase
         yield 'nbsp grouping'              => ["1\u{00A0}000\u{202F}000", '1,000,000'];
     }
 
-    /**
-     * @dataProvider persianShapedInputs
-     */
+    #[DataProvider('persianShapedInputs')]
     public function test_accepts_persian_shaped_input(string $input, string $expected): void
     {
         $this->assertSame($expected, NumberFormatter::withSeparators($input));

@@ -249,6 +249,15 @@ class CharNormalizerTest extends TestCase
         $this->assertSame('کتاب', $n->normalize("کتا\u{200D}ب"));
     }
 
+    public function test_strip_bidi_marks_removes_isolates_alm_and_soft_hyphen(): void
+    {
+        $n = new CharNormalizer(stripBidiMarks: true);
+        $this->assertSame(
+            'سلام',
+            $n->normalize("\u{2066}\u{2067}\u{2068}\u{061C}س\u{00AD}لام\u{2069}"),
+        );
+    }
+
     // ── NFC flag guards against missing intl ──────────────────────────
 
     public function test_normalize_to_nfc_requires_ext_intl(): void

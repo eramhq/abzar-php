@@ -26,6 +26,9 @@ final class DocumentationCheckTest extends TestCase
             \RecursiveIteratorIterator::CHILD_FIRST,
         );
         foreach ($files as $file) {
+            if (!$file instanceof \SplFileInfo) {
+                continue;
+            }
             if ($file->isDir()) {
                 rmdir($file->getPathname());
             } else {
@@ -45,8 +48,12 @@ final class DocumentationCheckTest extends TestCase
 
     public function test_duplicate_ids_fail_across_sections(): void
     {
+        /** @var array<string, mixed> $nav */
         $nav = json_decode((string) file_get_contents($this->root . '/docs/navigation.json'), true, 512, JSON_THROW_ON_ERROR);
-        $nav['sections'][] = ['id' => 'more', 'title' => ['en' => 'More', 'fa' => 'بیشتر'], 'pages' => ['overview']];
+        /** @var list<array<string, mixed>> $sections */
+        $sections = $nav['sections'];
+        $sections[] = ['id' => 'more', 'title' => ['en' => 'More', 'fa' => 'بیشتر'], 'pages' => ['overview']];
+        $nav['sections'] = $sections;
         file_put_contents($this->root . '/docs/navigation.json', json_encode($nav, JSON_THROW_ON_ERROR));
         [$status, $output] = $this->check();
         self::assertSame(1, $status);
@@ -70,6 +77,7 @@ final class DocumentationCheckTest extends TestCase
         self::assertSame(1, $this->check()[0]);
         $this->navigation(['overview']);
         $path = $this->root . '/docs/navigation.json';
+        /** @var array<string, mixed> $nav */
         $nav = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
         $nav['schemaVersion'] = 2;
         file_put_contents($path, json_encode($nav, JSON_THROW_ON_ERROR));

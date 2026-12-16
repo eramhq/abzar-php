@@ -7,6 +7,7 @@ namespace Eram\Abzar\Tests\Unit\Fixtures;
 use Eram\Abzar\Text\CharNormalizer;
 use Eram\Abzar\Text\HalfSpaceFixer;
 use Eram\Abzar\Text\Script;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * isPersian.spec.ts, isArabic.spec.ts, toPersianChars.spec.ts and halfSpace.spec.ts.
@@ -21,9 +22,7 @@ use Eram\Abzar\Text\Script;
  */
 final class TextContractTest extends PersianToolsFixtureTestCase
 {
-    /**
-     * @dataProvider scriptVectors
-     */
+    #[DataProvider('scriptVectors')]
     public function test_script_parity(string $upstreamFn, string $input, bool $upstream): void
     {
         $actual = match ($upstreamFn) {
@@ -77,9 +76,7 @@ final class TextContractTest extends PersianToolsFixtureTestCase
         yield 'isArabic.spec.ts:17' => ['isArabic', '', false];
     }
 
-    /**
-     * @dataProvider normalizedIsPersianVectors
-     */
+    #[DataProvider('normalizedIsPersianVectors')]
     public function test_normalized_text_is_persian(string $input): void
     {
         // isPersian.spec.ts:23-26 (Bug#208): isPersian(toPersianChars(s)).
@@ -93,9 +90,7 @@ final class TextContractTest extends PersianToolsFixtureTestCase
         yield 'isPersian.spec.ts:25' => ['شاه'];
     }
 
-    /**
-     * @dataProvider toPersianCharsVectors
-     */
+    #[DataProvider('toPersianCharsVectors')]
     public function test_to_persian_chars_parity(string $input, string $upstream): void
     {
         self::assertSame($upstream, (new CharNormalizer())->normalize($input));
@@ -110,9 +105,7 @@ final class TextContractTest extends PersianToolsFixtureTestCase
         yield 'toPersianChars.spec.ts:7' => ['', ''];
     }
 
-    /**
-     * @dataProvider halfSpaceVectors
-     */
+    #[DataProvider('halfSpaceVectors')]
     public function test_half_space_parity(string $input, string $upstream): void
     {
         self::assertSame($upstream, HalfSpaceFixer::fix($input));
@@ -140,9 +133,7 @@ final class TextContractTest extends PersianToolsFixtureTestCase
         yield 'halfSpace.spec.ts:154' => ['درخت ها', "درخت\u{200C}ها"];
     }
 
-    /**
-     * @dataProvider divergences
-     */
+    #[DataProvider('divergences')]
     public function test_divergence(string $api, string $input, mixed $upstream, mixed $abzar, string $reason): void
     {
         self::assertSame('halfSpace', $api);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Eram\Abzar\Tests\Unit\Text;
 
 use Eram\Abzar\Text\Slug;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class SlugTest extends TestCase
@@ -95,9 +96,7 @@ class SlugTest extends TestCase
         yield 'zwnj becomes hyphen' => ["می\u{200C}خواهم", 'می-خواهم'];
     }
 
-    /**
-     * @dataProvider persianPunctuation
-     */
+    #[DataProvider('persianPunctuation')]
     public function test_persian_punctuation_stripped(string $input, string $expected): void
     {
         $this->assertSame($expected, Slug::generate($input));

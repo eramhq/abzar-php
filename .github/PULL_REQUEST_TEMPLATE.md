@@ -10,11 +10,12 @@ Please fill in the sections below and remove anything that doesn't apply.
 ## Checklist
 
 - [ ] `composer test` passes (all PHPUnit suites green).
-- [ ] `composer phpstan` is clean at level 8.
+- [ ] `composer phpstan` is clean at level 9.
 - [ ] `composer cs-check` (php-cs-fixer) is clean.
+- [ ] `composer docs:check` and `composer docs:examples` pass.
 - [ ] Added / updated tests covering the change.
 - [ ] Updated `CHANGELOG.md` under the `Unreleased` section.
-- [ ] Documentation (`README.md` / `docs/en/*`) updated if a user-visible behavior changed.
+- [ ] Documentation (`README.md`, `README.fa.md`, `docs/en/*`, `docs/fa/*`) updated if a user-visible behavior changed.
 
 ## Type of change
 
